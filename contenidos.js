@@ -6,7 +6,7 @@
 
 window.CONFIG = {
   titulo: "Nuestro calendario de Adviento",
-  subtitulo: "Una sorpresa cada día hasta Nochebuena",
+  subtitulo: "Una sorpresa cada día hasta Nochebuena cambio",
 
   // Fechas: diciembre de este año
   anio: 2026,
@@ -35,7 +35,7 @@ window.SORPRESAS = [
   /* 2 · FOTO CON MENSAJE DEBAJO */
   { dia: 2, portada: "camara", tipo: "foto",
     titulo: "Nuestra primera navidad juntos",
-    src: "assets/fotos/fotonavidad.JPEG",
+    src: "assets/fotos/fotonavidades.JPEG",
     alt: "foto",
     mensaje: "25/12/2024 en Baeza" },
 
