@@ -6,7 +6,7 @@
 
 window.CONFIG = {
   titulo: "Nuestro calendario de Adviento",
-  subtitulo: "Una sorpresa cada día hasta Nochebuena cambio",
+  subtitulo: "Una sorpresa cada día hasta Nochebuena",
 
   // Fechas: diciembre de este año
   anio: 2026,
