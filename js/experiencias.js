@@ -1,0 +1,796 @@
+/* Lo que se ve dentro de cada puerta. Cada "tipo" tiene su función.
+   cuerpo = donde se dibuja, item = datos del día, h = herramientas. */
+(() => {
+  "use strict";
+  const X = (window.EXPERIENCIAS = {});
+
+  /* ---------- Piezas comunes ---------- */
+  // Muestra una caja "provisional" si el archivo todavía no existe
+  function medio(h, etiqueta, ruta, alt) {
+    const el = h.crear(etiqueta);
+    el.addEventListener("error", () => {
+      el.replaceWith(h.crear("p", "falta", `Archivo pendiente. Guárdalo como ${ruta} (el nombre y la extensión deben coincidir).`));
+    });
+    if (etiqueta === "img") el.alt = alt || "";
+    else { el.controls = true; el.preload = "metadata"; el.playsInline = true; }
+    el.src = ruta;
+    return el;
+  }
+  const parrafo = (h, texto, clase = "") => h.crear("p", clase, texto);
+  function enlace(h, url, texto) {
+    if (!url) return parrafo(h, "Enlace pendiente: pega la dirección en la propiedad url de contenidos.js.", "falta");
+    if (!/^https?:\/\//i.test(url)) return parrafo(h, "El enlace debe empezar por https://", "falta");
+    const a = h.crear("a", "btn btn--grande", texto || "Abrir");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+  }
+  const centrado = (h, ...hijos) => { const d = h.crear("div", "centrado"); d.append(...hijos); return d; };
+
+  /* ---------- 1. Carta ---------- */
+  X.carta = (cuerpo, item, h) => {
+    const hoja = h.crear("article", "carta");
+    if (item.saludo) hoja.append(parrafo(h, item.saludo, "carta__saludo"));
+    (item.parrafos || []).forEach((p) => hoja.append(parrafo(h, p)));
+    if (item.firma) hoja.append(parrafo(h, item.firma, "carta__firma"));
+    cuerpo.append(hoja);
+  };
+
+  /* ---------- 2. Foto con mensaje ---------- */
+  X.foto = (cuerpo, item, h) => {
+    const marco = h.crear("figure", "polaroid");
+    marco.append(medio(h, "img", item.src, item.alt));
+    if (item.mensaje) marco.append(h.crear("figcaption", "", item.mensaje));
+    cuerpo.append(marco);
+  };
+
+  /* ---------- 3. Lista: se descubre una a una ---------- */
+  X.lista = (cuerpo, item, h) => {
+    const cosas = item.cosas || [];
+    const lista = h.crear("ol", "libreta");
+    let vistas = Math.min(Number(h.memoria.dato(item.dia)) || 1, cosas.length);
+    const final = parrafo(h, item.final, "frase-final");
+    const mas = h.boton("Descubrir otra", "btn btn--grande");
+    const pintar = () => lista.append(...cosas.slice(lista.children.length, vistas).map((c) => h.crear("li", "", c)));
+    const actualizar = () => {
+      const completa = vistas >= cosas.length;
+      mas.hidden = completa;
+      final.hidden = !completa || !item.final;
+    };
+    mas.addEventListener("click", () => {
+      vistas++;
+      h.memoria.guardar(item.dia, vistas);
+      pintar();
+      actualizar();
+      lista.lastElementChild.scrollIntoView({ block: "nearest" });
+      if (vistas >= cosas.length) { h.celebrar(50); $enfocar(final); }
+    });
+    pintar();
+    actualizar();
+    cuerpo.append(lista, final, centrado(h, mas));
+  };
+  function $enfocar(el) { el.tabIndex = -1; el.focus(); }
+
+  /* ---------- 4. Crucigrama ---------- */
+  const normalizar = (t) => String(t).toUpperCase().replace(/Ñ/g, "\u0001").normalize("NFD")
+    .replace(/[̀-ͯ]/g, "").replace(/\u0001/g, "Ñ").replace(/[^A-ZÑ]/g, "");
+
+  // Coloca las palabras cruzándolas. Siempre da el mismo resultado.
+  function montarCrucigrama(palabras) {
+    const lista = palabras.map((p) => ({ ...p, letras: normalizar(p.respuesta) })).filter((p) => p.letras.length > 1);
+    const ordenBase = [...lista].sort((a, b) => b.letras.length - a.letras.length);
+    let mejor = null;
+    for (let intento = 0; intento < ordenBase.length * 2; intento++) {
+      const orden = [...ordenBase];
+      const k = intento % ordenBase.length;
+      orden.unshift(...orden.splice(k, 1));
+      if (intento >= ordenBase.length) orden.push(...orden.splice(1, Math.ceil(orden.length / 2)));
+      const r = intentar(orden);
+      if (!mejor || r.puntos < mejor.puntos) mejor = r;
+    }
+    return mejor;
+
+    function intentar(orden) {
+      const celdas = new Map();
+      const puestas = [];
+      const k = (x, y) => `${x},${y}`;
+      const limites = (extra = []) => {
+        const todas = [...celdas.keys()].map((c) => c.split(",").map(Number)).concat(extra);
+        const xs = todas.map((c) => c[0]), ys = todas.map((c) => c[1]);
+        return { x0: Math.min(...xs), y0: Math.min(...ys), ancho: Math.max(...xs) - Math.min(...xs) + 1, alto: Math.max(...ys) - Math.min(...ys) + 1 };
+      };
+      function cruces(p, x, y, h) {
+        const dx = h ? 1 : 0, dy = h ? 0 : 1;
+        if (celdas.has(k(x - dx, y - dy)) || celdas.has(k(x + dx * p.length, y + dy * p.length))) return -1;
+        let n = 0;
+        for (let i = 0; i < p.length; i++) {
+          const cx = x + dx * i, cy = y + dy * i;
+          const c = celdas.get(k(cx, cy));
+          if (c) {
+            if (c.letra !== p[i] || c[h ? "h" : "v"]) return -1;
+            n++;
+          } else if (celdas.has(k(cx + dy, cy + dx)) || celdas.has(k(cx - dy, cy - dx))) return -1;
+        }
+        return n === p.length ? -1 : n;
+      }
+      function poner(palabra, x, y, h) {
+        [...palabra.letras].forEach((letra, i) => {
+          const id = k(x + (h ? i : 0), y + (h ? 0 : i));
+          const c = celdas.get(id) || { letra };
+          c[h ? "h" : "v"] = true;
+          celdas.set(id, c);
+        });
+        puestas.push({ ...palabra, x, y, h });
+      }
+      let pendientes = [...orden];
+      if (pendientes.length) poner(pendientes.shift(), 0, 0, true);
+      let avanzado = true;
+      while (pendientes.length && avanzado) {
+        avanzado = false;
+        pendientes = pendientes.filter((palabra) => {
+          let sitio = null;
+          celdas.forEach((c, id) => {
+            const [cx, cy] = id.split(",").map(Number);
+            [...palabra.letras].forEach((letra, i) => {
+              if (letra !== c.letra) return;
+              const h = !c.h;
+              const x = cx - (h ? i : 0), y = cy - (h ? 0 : i);
+              const n = cruces(palabra.letras, x, y, h);
+              if (n < 1) return;
+              const L = limites([[x, y], [x + (h ? palabra.letras.length - 1 : 0), y + (h ? 0 : palabra.letras.length - 1)]]);
+              const coste = L.ancho * L.alto + Math.max(0, L.ancho - 11) * 100 + Math.abs(L.ancho - L.alto) * 2 - n * 12;
+              if (!sitio || coste < sitio.coste) sitio = { x, y, h, coste };
+            });
+          });
+          if (!sitio) return true;
+          poner(palabra, sitio.x, sitio.y, sitio.h);
+          avanzado = true;
+          return false;
+        });
+      }
+      const L = limites();
+      puestas.forEach((p) => { p.x -= L.x0; p.y -= L.y0; });
+      return { puestas, fuera: pendientes, ancho: L.ancho, alto: L.alto,
+        puntos: pendientes.length * 10000 + L.ancho * L.alto + Math.max(0, L.ancho - 11) * 100 };
+    }
+  }
+
+  X.crucigrama = (cuerpo, item, h) => {
+    const { puestas, fuera, ancho, alto } = montarCrucigrama(item.palabras || []);
+    // Numeración como en un periódico
+    const inicios = [...new Set([...puestas].sort((a, b) => a.y - b.y || a.x - b.x).map((p) => `${p.x},${p.y}`))];
+    puestas.forEach((p) => {
+      p.num = inicios.indexOf(`${p.x},${p.y}`) + 1;
+      p.celdas = [...p.letras].map((_, i) => `${p.x + (p.h ? i : 0)},${p.y + (p.h ? 0 : i)}`);
+    });
+    const firma = puestas.map((p) => p.letras + p.x + p.y).join("|");
+    const guardado = h.memoria.dato(item.dia);
+    const escritas = guardado && guardado.firma === firma ? guardado.letras : {};
+
+    if (fuera.length && window.MODO.pruebas) {
+      cuerpo.append(parrafo(h, `Aviso para ti: no se han podido cruzar estas palabras: ${fuera.map((p) => p.respuesta).join(", ")}. Cambia alguna.`, "falta"));
+    }
+    const pistaActual = parrafo(h, "Toca una casilla o una pista para empezar.", "pista-actual");
+    const rejilla = h.crear("div", "crucigrama");
+    rejilla.style.setProperty("--cols", ancho);
+    const entradas = new Map();
+    for (let y = 0; y < alto; y++) {
+      for (let x = 0; x < ancho; x++) {
+        const id = `${x},${y}`;
+        const letraDe = puestas.find((p) => p.celdas.includes(id));
+        if (!letraDe) continue;
+        const celda = h.crear("label", "crucigrama__celda");
+        celda.style.gridArea = `${y + 1} / ${x + 1}`;
+        const n = inicios.indexOf(id) + 1;
+        if (n) celda.append(h.crear("small", "", String(n)));
+        const input = h.crear("input");
+        Object.assign(input, { autocomplete: "off", spellcheck: false, value: escritas[id] || "" });
+        input.setAttribute("autocapitalize", "characters");
+        input.setAttribute("aria-label", `Fila ${y + 1}, columna ${x + 1}`);
+        input.dataset.id = id;
+        celda.append(input);
+        rejilla.append(celda);
+        entradas.set(id, input);
+      }
+    }
+
+    let actual = null, ultimaCelda = null;
+    const botonesPista = new Map();
+    function elegir(palabra) {
+      actual = palabra;
+      entradas.forEach((i) => i.parentElement.classList.toggle("activa", palabra.celdas.includes(i.dataset.id)));
+      botonesPista.forEach((b, p) => b.classList.toggle("activa", p === palabra));
+      pistaActual.textContent = `${palabra.num} ${palabra.h ? "horizontal" : "vertical"}: ${palabra.pista} (${palabra.letras.length} letras)`;
+    }
+    function guardar() {
+      const letras = {};
+      entradas.forEach((i, id) => { if (i.value) letras[id] = i.value; });
+      h.memoria.guardar(item.dia, { firma, letras });
+    }
+    const enhorabuena = parrafo(h, `¡Crucigrama completado! ${item.mensajeFinal || ""}`, "frase-final");
+    enhorabuena.hidden = true;
+    enhorabuena.setAttribute("role", "status");
+    const solucion = new Map();
+    puestas.forEach((p) => p.celdas.forEach((id, i) => solucion.set(id, p.letras[i])));
+    function comprobarFin(fiesta) {
+      const bien = [...solucion].every(([id, l]) => entradas.get(id).value === l);
+      if (bien && enhorabuena.hidden && fiesta) { h.celebrar(80); setTimeout(() => enhorabuena.scrollIntoView({ block: "nearest" }), 50); }
+      enhorabuena.hidden = !bien;
+    }
+    function mover(paso) {
+      const i = actual.celdas.indexOf(document.activeElement.dataset.id);
+      const destino = entradas.get(actual.celdas[i + paso]);
+      if (destino) destino.focus();
+      return destino;
+    }
+    entradas.forEach((input, id) => {
+      const opciones = () => puestas.filter((p) => p.celdas.includes(id));
+      input.addEventListener("focus", () => {
+        if (!actual || !actual.celdas.includes(id)) elegir(opciones()[0]);
+        input.select();
+      });
+      // Pulsar dos veces en un cruce cambia entre horizontal y vertical
+      input.addEventListener("pointerdown", () => {
+        const o = opciones();
+        if (ultimaCelda === id && document.activeElement === input && o.length > 1) elegir(o.find((p) => p !== actual));
+        ultimaCelda = id;
+      });
+      input.addEventListener("input", (e) => {
+        const nuevo = e.data ? e.data : input.value;
+        input.value = normalizar(nuevo).slice(-1);
+        input.parentElement.classList.remove("mal", "bien");
+        guardar();
+        if (input.value) mover(1);
+        comprobarFin(true);
+      });
+      input.addEventListener("keydown", (e) => {
+        const flechas = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+        if (flechas[e.key]) {
+          e.preventDefault();
+          const [x, y] = id.split(",").map(Number);
+          entradas.get(`${x + flechas[e.key][0]},${y + flechas[e.key][1]}`)?.focus();
+        } else if (e.key === "Backspace" && !input.value) {
+          e.preventDefault();
+          const anterior = mover(-1);
+          if (anterior) { anterior.value = ""; guardar(); comprobarFin(false); }
+        }
+      });
+    });
+
+    const pistas = h.crear("div", "pistas");
+    [["Horizontales", true], ["Verticales", false]].forEach(([nombre, horizontal]) => {
+      const col = h.crear("div");
+      col.append(h.crear("h3", "", nombre));
+      puestas.filter((p) => p.h === horizontal).sort((a, b) => a.num - b.num).forEach((p) => {
+        const b = h.boton(`${p.num}. ${p.pista}`, "pista", () => {
+          elegir(p);
+          (p.celdas.map((c) => entradas.get(c)).find((i) => !i.value) || entradas.get(p.celdas[0])).focus();
+        });
+        botonesPista.set(p, b);
+        col.append(b);
+      });
+      pistas.append(col);
+    });
+
+    const comprobar = h.boton("Comprobar", "btn", () => {
+      let errores = 0;
+      entradas.forEach((i, id) => {
+        const bien = i.value === solucion.get(id);
+        i.parentElement.classList.toggle("bien", Boolean(i.value) && bien);
+        i.parentElement.classList.toggle("mal", Boolean(i.value) && !bien);
+        if (i.value && !bien) errores++;
+      });
+      pistaActual.textContent = errores ? `Hay ${errores} letras que revisar (en rojo).` : "Lo que has escrito está bien.";
+      comprobarFin(true);
+    });
+    const borrar = h.boton("Vaciar", "btn btn--suave", () => {
+      entradas.forEach((i) => { i.value = ""; i.parentElement.classList.remove("bien", "mal"); });
+      guardar();
+      comprobarFin(false);
+    });
+    cuerpo.append(pistaActual, rejilla, enhorabuena, centrado(h, comprobar, borrar), pistas);
+    comprobarFin(false);
+  };
+
+  /* ---------- 5. Mapa del tesoro ---------- */
+  X.mapa = (cuerpo, item, h) => {
+    const paradas = (item.paradas || []).slice(0, 7);
+    let vistas = Math.min(Number(h.memoria.dato(item.dia)) || 0, paradas.length);
+    const puntos = [[12, 84], [30, 60], [15, 36], [40, 18], [62, 40], [54, 72], [84, 22]];
+    const n = paradas.length;
+    // El tesoro siempre acaba en la esquina superior derecha
+    const sitios = [...puntos.slice(0, Math.max(n - 1, 0)), puntos[6]];
+    const mapa = h.crear("div", "mapa");
+    if (item.imagen) { mapa.classList.add("mapa--propio"); mapa.append(medio(h, "img", item.imagen, "Mapa del tesoro")); }
+    else {
+      const camino = sitios.map(([x, y], i) => (i ? "L" : "M") + `${x} ${y * 0.75}`).join(" ");
+      mapa.innerHTML = `<svg viewBox="0 0 100 75" aria-hidden="true">
+        <g fill="none" stroke="#9c7a47" stroke-width=".6"><path d="M66 62q4-4 8 0t8 0t8 0M70 68q4-4 8 0t8 0"/><path d="M44 36l6-10 6 10M52 36l6-8 5 8"/><path d="M6 12q8-8 18-3q4 8-6 10q-12 2-12-7Z"/></g>
+        <g fill="#6f8350"><path d="M73 48l3-7 3 7ZM79 51l3-8 3 8ZM26 70l3-7 3 7ZM33 73l3-8 3 8Z"/></g>
+        <path d="${camino}" fill="none" stroke="#9a3324" stroke-width=".9" stroke-dasharray="2 1.6"/>
+        <g transform="translate(90 63)" stroke="#7a5a34" stroke-width=".5" fill="#7a5a34"><circle r="6" fill="none"/><path d="M0-8L1.5-1.5L8 0L1.5 1.5L0 8L-1.5 1.5L-8 0L-1.5-1.5Z"/></g></svg>`;
+    }
+    const nota = h.crear("div", "pergamino");
+    nota.setAttribute("aria-live", "polite");
+    const marcas = h.crear("div", item.imagen ? "paradas-fila" : "paradas");
+    const botones = paradas.map((p, i) => {
+      const b = h.boton(i === n - 1 ? "✕" : String(i + 1), "parada", () => {
+        if (i > vistas) return;
+        if (i === vistas) {
+          vistas++;
+          h.memoria.guardar(item.dia, vistas);
+          if (i === n - 1) h.celebrar(80);
+        }
+        leer(i);
+        actualizar();
+      });
+      if (!item.imagen) { b.style.left = `${sitios[i][0]}%`; b.style.top = `${sitios[i][1]}%`; }
+      if (i === n - 1) b.classList.add("parada--x");
+      marcas.append(b);
+      return b;
+    });
+    function leer(i) {
+      nota.replaceChildren(h.crear("h3", "", paradas[i].nombre), parrafo(h, paradas[i].pista));
+    }
+    function actualizar() {
+      botones.forEach((b, i) => {
+        b.classList.toggle("hecha", i < vistas);
+        b.classList.toggle("siguiente", i === vistas);
+        b.setAttribute("aria-disabled", String(i > vistas));
+        b.setAttribute("aria-label", `${i === n - 1 ? "Tesoro" : "Parada " + (i + 1)}${i > vistas ? ", todavía bloqueada" : ""}`);
+      });
+    }
+    mapa.append(marcas);
+    if (vistas) leer(vistas - 1);
+    else nota.append(parrafo(h, "Sigue el camino. Toca el número 1 para empezar."));
+    actualizar();
+    cuerpo.append(mapa, nota);
+  };
+
+  /* ---------- 6, 11, 16. Fragmentos del código ---------- */
+  X.codigo = (cuerpo, item, h) => {
+    const caja = h.crear("div", "fragmento");
+    caja.append(parrafo(h, `Fragmento ${item.numero} de 3`));
+    const digitos = h.crear("div", "digitos");
+    digitos.setAttribute("role", "img");
+    digitos.setAttribute("aria-label", `Código: ${item.fragmento}`);
+    [...String(item.fragmento)].forEach((d, i) => {
+      const c = h.crear("span", "", d);
+      c.style.animationDelay = `${0.3 + i * 0.35}s`;
+      digitos.append(c);
+    });
+    const puntos = h.crear("div", "progreso-codigo");
+    for (let i = 1; i <= 3; i++) puntos.append(h.crear("i", i === item.numero ? "ya" : ""));
+    caja.append(digitos, puntos, parrafo(h, item.mensaje, "frase-final"));
+    cuerpo.append(caja);
+  };
+
+  /* ---------- 7, 15, 22. Test ---------- */
+  X.test = (cuerpo, item, h) => {
+    const preguntas = item.preguntas || [];
+    const firma = JSON.stringify(preguntas);
+    const guardado = h.memoria.dato(item.dia);
+    let respuestas = guardado && guardado.firma === firma ? guardado.respuestas : [];
+    const zona = h.crear("div", "test");
+    cuerpo.append(zona);
+
+    function pregunta() {
+      const i = respuestas.length;
+      if (i >= preguntas.length) return resultado();
+      const q = preguntas[i];
+      const barra = h.crear("div", "test__barra");
+      const relleno = h.crear("i");
+      relleno.style.width = `${(i / preguntas.length) * 100}%`;
+      barra.append(relleno);
+      const titulo = h.crear("h3", "", q.pregunta);
+      titulo.tabIndex = -1;
+      const opciones = h.crear("div", "test__opciones");
+      const seguir = h.boton(i === preguntas.length - 1 ? "Ver resultado" : "Siguiente", "btn btn--grande", pregunta);
+      seguir.hidden = true;
+      const veredicto = parrafo(h, "", "test__veredicto");
+      veredicto.setAttribute("role", "status");
+      q.opciones.forEach((texto, n) => {
+        const b = h.boton(texto, "opcion", () => {
+          if (respuestas.length > i) return;
+          respuestas.push(n);
+          h.memoria.guardar(item.dia, { firma, respuestas });
+          const puntua = Number.isInteger(q.correcta);
+          [...opciones.children].forEach((o, k) => {
+            o.disabled = true;
+            if (puntua && k === q.correcta) o.classList.add("correcta");
+          });
+          b.classList.add(!puntua ? "elegida" : n === q.correcta ? "correcta" : "fallo");
+          veredicto.textContent = !puntua ? "Apuntado ♥" : n === q.correcta ? "¡Correcto! ♥" : "Casi. La respuesta buena está en verde.";
+          seguir.hidden = false;
+          seguir.focus();
+        });
+        opciones.append(b);
+      });
+      zona.replaceChildren(parrafo(h, `Pregunta ${i + 1} de ${preguntas.length}`), barra, titulo, opciones, veredicto, centrado(h, seguir));
+      if (i) titulo.focus();
+    }
+
+    function resultado() {
+      const puntuables = preguntas.map((q, i) => ({ q, r: respuestas[i] })).filter((x) => Number.isInteger(x.q.correcta));
+      const aciertos = puntuables.filter((x) => x.r === x.q.correcta).length;
+      const porcentaje = puntuables.length ? Math.round((aciertos / puntuables.length) * 100) : 100;
+      const premio = [...(item.resultados || [])].sort((a, b) => b.desde - a.desde).find((r) => porcentaje >= r.desde);
+      const caja = h.crear("div", "resultado");
+      caja.tabIndex = -1;
+      caja.append(h.crear("div", "resultado__marca", puntuables.length ? `${aciertos}/${puntuables.length}` : "♥"));
+      if (premio) caja.append(parrafo(h, premio.texto, "frase-final"));
+      const repaso = h.crear("details");
+      repaso.append(h.crear("summary", "", "Ver mis respuestas"));
+      preguntas.forEach((q, i) => repaso.append(parrafo(h, `${q.pregunta} → ${q.opciones[respuestas[i]]}`)));
+      const otra = h.boton("Repetir el test", "btn btn--suave", () => {
+        respuestas = [];
+        h.memoria.guardar(item.dia, { firma, respuestas });
+        pregunta();
+      });
+      zona.replaceChildren(caja, repaso, centrado(h, otra));
+      if (!guardado || guardado.respuestas.length < preguntas.length) { h.celebrar(60); caja.focus(); }
+    }
+    pregunta();
+  };
+
+  /* ---------- 8, 13. Rasca y gana ---------- */
+  X.rasca = (cuerpo, item, h) => {
+    const leer = () => h.memoria.dato(item.dia) || {};
+    const zona = h.crear("div", "boleto");
+    const premio = h.crear("div", "boleto__premio");
+    const etiqueta = h.crear("small", "", "Te ha tocado");
+    const texto = h.crear("strong", "", leer().premio || "");
+    premio.append(etiqueta, texto);
+    zona.append(premio);
+    const ayuda = parrafo(h, "Rasca con el dedo o el ratón. Solo tienes una oportunidad.", "ayuda");
+    ayuda.setAttribute("role", "status");
+    const terminado = () => {
+      ayuda.textContent = `Premio: ${leer().premio}. Este boleto ya está rascado; puedes volver a verlo cuando quieras.`;
+      // Los demás premios: solo se enseñan cuando el boleto ya está rascado
+      const perdidos = [...(item.premios || [])];
+      const ganado = perdidos.indexOf(leer().premio);
+      if (ganado !== -1) perdidos.splice(ganado, 1);
+      if (!perdidos.length) return;
+      const caja = h.crear("div", "perdidos");
+      const lista = h.crear("ul");
+      perdidos.forEach((p) => lista.append(h.crear("li", "", p)));
+      caja.append(h.crear("h3", "", "Lo que se te ha escapado"), lista);
+      ayuda.after(caja);
+    };
+    cuerpo.append(zona, ayuda);
+    if (leer().revelado) return terminado();
+    if (!item.premios || !item.premios.length) throw new Error("la lista de premios está vacía");
+
+    const lienzo = h.crear("canvas", "boleto__lamina");
+    lienzo.width = 600;
+    lienzo.height = 340;
+    lienzo.setAttribute("aria-hidden", "true");
+    const ctx = lienzo.getContext("2d", { willReadFrequently: true });
+    function pintarLamina() {
+      const g = ctx.createLinearGradient(0, 0, 600, 340);
+      ["#b78a2e", "#f8df8b", "#c99a36", "#f3d476", "#a97b22"].forEach((c, i) => g.addColorStop(i / 4, c));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 600, 340);
+      ctx.fillStyle = "rgba(255,255,255,.35)";
+      ctx.font = "bold 26px Georgia";
+      for (let y = 30; y < 340; y += 52) for (let x = (y % 104 ? 0 : 40); x < 600; x += 86) ctx.fillText("✦", x, y);
+      ctx.fillStyle = "#4d340a";
+      ctx.textAlign = "center";
+      ctx.font = "bold 54px Fraunces, Georgia";
+      ctx.fillText("RASCA AQUÍ", 300, 188);
+    }
+    pintarLamina();
+    // Si lo dejó a medias, se recupera tal como estaba
+    if (leer().trazos) {
+      const img = new Image();
+      img.onload = () => { ctx.globalCompositeOperation = "source-over"; ctx.clearRect(0, 0, 600, 340); ctx.drawImage(img, 0, 0); };
+      img.src = leer().trazos;
+    }
+
+    // El premio se sortea y se guarda en cuanto empieza a rascar
+    function sortear() {
+      let d = leer();
+      if (!d.premio) {
+        const azar = crypto.getRandomValues(new Uint32Array(1))[0] % item.premios.length;
+        d = { premio: item.premios[azar], revelado: false };
+        h.memoria.guardar(item.dia, d);
+      }
+      texto.textContent = d.premio;
+    }
+    function revelar() {
+      sortear();
+      h.memoria.guardar(item.dia, { premio: leer().premio, revelado: true });
+      lienzo.remove();
+      teclado.remove();
+      terminado();
+      h.celebrar(90);
+    }
+    let anterior = null;
+    const posicion = (e) => {
+      const r = lienzo.getBoundingClientRect();
+      return [(e.clientX - r.left) * (600 / r.width), (e.clientY - r.top) * (340 / r.height)];
+    };
+    function rascar(desde, hasta) {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineCap = "round";
+      ctx.lineWidth = 62;
+      ctx.beginPath();
+      ctx.moveTo(...desde);
+      ctx.lineTo(hasta[0] + 0.1, hasta[1]);
+      ctx.stroke();
+    }
+    function porcentaje() {
+      const p = ctx.getImageData(0, 0, 600, 340).data;
+      let vacios = 0, total = 0;
+      for (let i = 3; i < p.length; i += 64) { total++; if (p[i] < 30) vacios++; }
+      return vacios / total;
+    }
+    function soltar() {
+      if (!anterior) return;
+      anterior = null;
+      if (porcentaje() > 0.5) return revelar();
+      h.memoria.guardar(item.dia, { ...leer(), trazos: lienzo.toDataURL() });
+    }
+    lienzo.addEventListener("pointerdown", (e) => {
+      sortear();
+      lienzo.setPointerCapture(e.pointerId);
+      anterior = posicion(e);
+      rascar(anterior, anterior);
+    });
+    lienzo.addEventListener("pointermove", (e) => {
+      if (!anterior) return;
+      const p = posicion(e);
+      rascar(anterior, p);
+      anterior = p;
+    });
+    lienzo.addEventListener("pointerup", soltar);
+    lienzo.addEventListener("pointercancel", soltar);
+    h.alCerrar(soltar);
+    zona.append(lienzo);
+    const teclado = centrado(h, h.boton("Rascar todo de golpe", "btn btn--suave", revelar));
+    cuerpo.append(teclado);
+  };
+
+  /* ---------- 9, 19. Vales ---------- */
+  X.vale = (cuerpo, item, h) => {
+    const vale = h.crear("article", "vale");
+    const principal = h.crear("div", "vale__principal");
+    principal.append(h.crear("div", "vale__icono", item.icono), h.crear("h3", "", item.titulo), parrafo(h, item.texto));
+    if (item.condiciones) principal.append(parrafo(h, item.condiciones, "vale__letra"));
+    const matriz = h.crear("div", "vale__matriz");
+    matriz.append(h.crear("span", "", "VALE PARA DOS"));
+    vale.append(principal, matriz);
+    cuerpo.append(vale);
+  };
+
+  /* ---------- 10. Diploma con foto horizontal ---------- */
+  X.diploma = (cuerpo, item, h) => {
+    const marco = h.crear("div", "diploma");
+    marco.append(medio(h, "img", item.src, item.alt));
+    cuerpo.append(marco);
+    if (item.mensaje) cuerpo.append(parrafo(h, item.mensaje, "frase-final"));
+  };
+
+  /* ---------- 12, 18. Invitaciones ---------- */
+  X.invitacion = (cuerpo, item, h) => {
+    const carta = h.crear("article", "invitacion");
+    carta.append(h.crear("div", "invitacion__icono", item.icono), parrafo(h, "Estás invitada"), h.crear("h3", "", item.lugar), parrafo(h, item.texto, "invitacion__texto"));
+    const datos = h.crear("dl");
+    [["Cuándo", item.fecha], ["Hora", item.hora]].forEach(([k, v]) => {
+      const d = h.crear("div");
+      d.append(h.crear("dt", "", k), h.crear("dd", "", v));
+      datos.append(d);
+    });
+    const sello = h.crear("div", "invitacion__sello", "¡Cita confirmada!");
+    const si = h.boton("¡Sí, quiero ir!", "btn btn--grande", () => {
+      h.memoria.guardar(item.dia, true);
+      aceptar();
+      h.celebrar(70);
+    });
+    const aceptar = () => { si.hidden = true; sello.hidden = false; };
+    sello.hidden = true;
+    sello.setAttribute("role", "status");
+    carta.append(datos, sello, si);
+    if (h.memoria.dato(item.dia)) aceptar();
+    cuerpo.append(carta);
+  };
+
+  /* ---------- 14. Vídeo ---------- */
+  X.video = (cuerpo, item, h) => {
+    const v = medio(h, "video", item.src);
+    if (item.poster) v.poster = item.poster;
+    const pantalla = h.crear("div", "pantalla");
+    pantalla.append(v);
+    cuerpo.append(pantalla);
+  };
+
+  /* ---------- Visor de imágenes (cómic y fotos del futuro) ---------- */
+  function pasaPaginas(h, fotos, nombre) {
+    let i = 0;
+    const caja = h.crear("div", "paginas");
+    const hueco = h.crear("div", "paginas__hueco");
+    const cuenta = h.crear("span");
+    cuenta.setAttribute("aria-live", "polite");
+    const ir = (n) => {
+      i = Math.max(0, Math.min(fotos.length - 1, n));
+      hueco.replaceChildren(medio(h, "img", fotos[i], `${nombre} ${i + 1}`));
+      cuenta.textContent = `${i + 1} / ${fotos.length}`;
+      atras.disabled = i === 0;
+      sigue.disabled = i === fotos.length - 1;
+    };
+    const atras = h.boton("‹ Anterior", "btn btn--suave", () => ir(i - 1));
+    const sigue = h.boton("Siguiente ›", "btn btn--suave", () => ir(i + 1));
+    let inicio = null;
+    hueco.addEventListener("pointerdown", (e) => { inicio = e.clientX; });
+    hueco.addEventListener("pointerup", (e) => {
+      if (inicio !== null && Math.abs(e.clientX - inicio) > 50) ir(i + (e.clientX < inicio ? 1 : -1));
+      inicio = null;
+    });
+    caja.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") ir(i + 1);
+      if (e.key === "ArrowLeft") ir(i - 1);
+    });
+    const mandos = centrado(h, atras, cuenta, sigue);
+    caja.append(hueco, mandos);
+    ir(0);
+    return caja;
+  }
+
+  /* ---------- 17. Cómic ---------- */
+  X.comic = (cuerpo, item, h) => {
+    if (!item.paginas || !item.paginas.length) throw new Error("no hay páginas");
+    cuerpo.append(pasaPaginas(h, item.paginas, "Página"));
+  };
+
+  /* ---------- 20. Máquina del tiempo ---------- */
+  // Busca 01, 02, 03... hasta que falte una
+  async function buscarFotos(ruta) {
+    const existe = (src) => new Promise((ok) => {
+      const img = new Image();
+      img.onload = () => ok(src);
+      img.onerror = () => ok(null);
+      img.src = src;
+    });
+    const fotos = [];
+    for (let n = 1; n <= 80; n++) {
+      let encontrada = null;
+      for (const ext of ["jpg", "jpeg", "png", "webp"]) {
+        encontrada = await existe(`${ruta}/${String(n).padStart(2, "0")}.${ext}`);
+        if (encontrada) break;
+      }
+      if (!encontrada) break;
+      fotos.push(encontrada);
+    }
+    return fotos;
+  }
+
+  X.maquina = (cuerpo, item, h) => {
+    const destino = 2000 + Number(item.codigo.anio);
+    const zona = h.crear("div", "maquina");
+    cuerpo.append(zona);
+
+    function archivos() {
+      const titulo = h.crear("h3", "maquina__llegada", `Has llegado al año ${destino}`);
+      titulo.tabIndex = -1;
+      const carpetas = h.crear("div", "carpetas");
+      const interior = h.crear("div", "carpeta-abierta");
+      (item.carpetas || []).forEach((c) => {
+        const b = h.boton("", "carpeta", async () => {
+          [...carpetas.children].forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+          interior.replaceChildren(parrafo(h, "Recuperando archivos del futuro…", "ayuda"));
+          const fotos = await buscarFotos(c.ruta);
+          if (!h.sigueAbierto() || b.getAttribute("aria-pressed") !== "true") return;
+          if (!fotos.length) {
+            interior.replaceChildren(parrafo(h, `Carpeta vacía por ahora. Guarda tus fotos en ${c.ruta}/ con los nombres 01.jpg, 02.jpg, 03.jpg…`, "falta"));
+            return;
+          }
+          const visorFotos = pasaPaginas(h, fotos, c.nombre);
+          const miniaturas = h.crear("div", "miniaturas");
+          fotos.forEach((src, i) => {
+            const m = h.boton("", "miniatura", () => {
+              const grande = pasaPaginas(h, fotos.slice(i).concat(fotos.slice(0, i)), c.nombre);
+              interior.replaceChildren(h.boton("‹ Volver a la carpeta", "btn btn--suave", () => b.click()), grande);
+              grande.scrollIntoView({ block: "nearest" });
+            });
+            m.setAttribute("aria-label", `Ampliar foto ${i + 1}`);
+            const img = h.crear("img");
+            img.src = src;
+            img.alt = "";
+            m.append(img);
+            miniaturas.append(m);
+          });
+          visorFotos.remove();
+          interior.replaceChildren(h.crear("h4", "", c.nombre), miniaturas);
+        });
+        b.setAttribute("aria-pressed", "false");
+        b.append(h.crear("span", "carpeta__icono"), h.crear("span", "", c.nombre));
+        carpetas.append(b);
+      });
+      zona.replaceChildren(titulo, carpetas, interior);
+      return titulo;
+    }
+
+    if (h.memoria.dato(item.dia)) return archivos();
+
+    const consola = h.crear("form", "consola");
+    consola.noValidate = true;
+    const reloj = h.crear("div", "consola__reloj", String(window.CONFIG.anio));
+    reloj.setAttribute("aria-hidden", "true");
+    const casillas = h.crear("div", "consola__casillas");
+    const campos = [["dia", "DÍA"], ["mes", "MES"], ["anio", "AÑO"]].map(([clave, nombre]) => {
+      const l = h.crear("label");
+      const input = h.crear("input");
+      Object.assign(input, { inputMode: "numeric", maxLength: 2, placeholder: "--", autocomplete: "off" });
+      l.append(h.crear("span", "", nombre), input);
+      casillas.append(l);
+      return { clave, input };
+    });
+    campos.forEach(({ input }, i) => input.addEventListener("input", () => {
+      input.value = input.value.replace(/\D/g, "").slice(0, 2);
+      if (input.value.length === 2) campos[i + 1]?.input.focus();
+    }));
+    const estado = parrafo(h, "Introduce la fecha de destino. Las claves las has ido encontrando…", "consola__estado");
+    estado.setAttribute("role", "status");
+    const viajar = h.crear("button", "btn btn--grande", "Viajar en el tiempo");
+    viajar.type = "submit";
+    consola.append(h.crear("p", "consola__rotulo", "Destino temporal"), casillas, reloj, estado, viajar);
+    consola.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const correcto = campos.every(({ clave, input }) => input.value && input.value.padStart(2, "0") === String(item.codigo[clave]).padStart(2, "0"));
+      if (!correcto) {
+        estado.textContent = "La máquina no arranca. Revisa la fecha.";
+        consola.classList.remove("error");
+        void consola.offsetWidth;
+        consola.classList.add("error");
+        return;
+      }
+      h.memoria.guardar(item.dia, true);
+      viajar.disabled = true;
+      campos.forEach(({ input }) => { input.readOnly = true; });
+      estado.textContent = "Fecha aceptada. Agárrate…";
+      if (!h.menosMovimiento.matches) {
+        consola.classList.add("viajando");
+        const desde = window.CONFIG.anio;
+        for (let paso = 0; paso <= 40; paso++) {
+          reloj.textContent = String(Math.round(desde + (destino - desde) * (paso / 40) ** 2));
+          await new Promise((r) => setTimeout(r, 75));
+          if (!h.sigueAbierto()) return;
+        }
+        zona.classList.add("salto");
+        await new Promise((r) => setTimeout(r, 700));
+        if (!h.sigueAbierto()) return;
+      }
+      archivos().focus();
+      h.celebrar(110);
+    });
+    zona.append(consola);
+  };
+
+  /* ---------- 21. Videojuego ---------- */
+  X.juego = (cuerpo, item, h) => {
+    const caja = h.crear("div", "arcade");
+    caja.append(h.crear("div", "arcade__texto", "PLAYER 1: TÚ"), parrafo(h, item.texto), enlace(h, item.url, item.textoBoton));
+    cuerpo.append(caja);
+  };
+
+  /* ---------- 23. Pista ---------- */
+  X.mensaje = (cuerpo, item, h) => {
+    cuerpo.append(parrafo(h, item.texto, "pista-final"));
+  };
+
+  /* ---------- 24. La gran sorpresa ---------- */
+  X.final = (cuerpo, item, h) => {
+    (item.bloques || []).forEach((b) => {
+      if (b.tipo === "texto") cuerpo.append(parrafo(h, b.texto, "pista-final"));
+      else if (b.tipo === "foto") X.foto(cuerpo, b, h);
+      else if (b.tipo === "video") X.video(cuerpo, b, h);
+      else if (b.tipo === "enlace") cuerpo.append(centrado(h, enlace(h, b.url, b.textoBoton)));
+      else cuerpo.append(parrafo(h, `Tipo de bloque desconocido: ${b.tipo}`, "falta"));
+    });
+    cuerpo.append(parrafo(h, "Feliz Nochebuena ♥", "feliz"));
+    if (!h.menosMovimiento.matches) setTimeout(() => { if (h.sigueAbierto()) h.celebrar(90); }, 500);
+  };
+
+  window.montarCrucigrama = montarCrucigrama;
+})();
