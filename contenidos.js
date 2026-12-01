@@ -35,7 +35,7 @@ window.SORPRESAS = [
   /* 2 · FOTO CON MENSAJE DEBAJO */
   { dia: 2, portada: "camara", tipo: "foto",
     titulo: "Nuestra primera navidad juntos",
-    src: "assets/fotos/fotonavidades.JPEG",
+    src: "assets/fotos/fotonavidad.JPEG",
     alt: "foto",
     mensaje: "25/12/2024 en Baeza" },
 
