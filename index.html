@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1128">
+  <title>Calendario de Adviento</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/portadas.css">
+  <link rel="stylesheet" href="css/experiencias.css">
+</head>
+<body>
+  <canvas id="nieve" aria-hidden="true"></canvas>
+  <div class="guirnalda" aria-hidden="true"></div>
+
+  <header class="portada">
+    <h1 id="titulo">Calendario de Adviento</h1>
+    <p id="subtitulo"></p>
+    <div class="avance">
+      <p id="progreso"></p>
+      <div class="avance__barra" aria-hidden="true"><i id="barra-progreso"></i></div>
+    </div>
+  </header>
+
+  <main>
+    <div id="panel-pruebas" class="panel-pruebas" hidden></div>
+    <p id="aviso-memoria" class="aviso" hidden>Este navegador no permite guardar el progreso: al recargar, las puertas volverán a cerrarse y los premios no se recordarán. Prueba fuera del modo privado o con otro navegador.</p>
+    <noscript><p class="aviso">Activa JavaScript para ver el calendario.</p></noscript>
+    <ol id="calendario" class="calendario"></ol>
+  </main>
+
+  <footer>
+    <button <type="button" id="boton-nieve" class="btn btn--suave">Pausar nieve></button>
+    <img src="assets/pueblo.svg" alt="" width="1200" height="170">
+  </footer>
+
+  <dialog id="escenario" class="escenario" aria-label="Abriendo la puerta" tabindex="-1"></dialog>
+
+  <dialog id="visor" class="visor" aria-labelledby="visor-titulo">
+    <div class="visor__caja">
+      <div class="visor__cabecera">
+        <p id="visor-dia"></p>
+        <button type="button" id="visor-cerrar" class="btn btn--suave">Cerrar</button>
+      </div>
+      <h2 id="visor-titulo" tabindex="-1"></h2>
+      <div id="visor-contenido"></div>
+    </div>
+  </dialog>
+
+  <div id="tostada" class="tostada" role="status"></div>
+  <p id="anuncios" class="solo-lectores" aria-live="polite"></p>
+
+  <script src="modo.js"></script>
+  <script src="contenidos.js"></script>
+  <script src="js/portadas.js"></script>
+  <script src="js/experiencias.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
