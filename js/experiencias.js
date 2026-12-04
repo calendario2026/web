@@ -294,6 +294,7 @@
   };
 
   /* ---------- 5. Mapa del tesoro ---------- */
+  const QUESO = `<svg viewBox="0 0 46 34" aria-hidden="true" focusable="false"><g stroke="#6b4c25" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M3 29Q2 27 4.5 26L38 6.5Q43 5 43 9.5V28Q43 30 41 30H5Q3.4 30 3 29Z" fill="#f5cf58"/><path d="M4.5 26L38 8" fill="none" stroke-width="1" opacity=".5"/><ellipse cx="12" cy="26" rx="2.4" ry="1.7" fill="#d6a229" stroke-width="1"/><ellipse cx="34" cy="14" rx="2.6" ry="2" fill="#d6a229" stroke-width="1"/><ellipse cx="22" cy="21" rx="3" ry="2.2" fill="#d6a229" stroke-width="1" opacity="0"/></g><text x="27" y="26" text-anchor="middle" font-size="15" font-weight="700" fill="#5a3a06" font-family="inherit">?</text></svg>`;
   X.mapa = (cuerpo, item, h) => {
     const paradas = (item.paradas || []).slice(0, 7);
     let vistas = Math.min(Number(h.memoria.dato(item.dia)) || 0, paradas.length);
@@ -309,15 +310,33 @@
         <g fill="none" stroke="#9c7a47" stroke-width=".6"><path d="M66 62q4-4 8 0t8 0t8 0M70 68q4-4 8 0t8 0"/><path d="M44 36l6-10 6 10M52 36l6-8 5 8"/><path d="M6 12q8-8 18-3q4 8-6 10q-12 2-12-7Z"/></g>
         <g fill="#6f8350"><path d="M73 48l3-7 3 7ZM79 51l3-8 3 8ZM26 70l3-7 3 7ZM33 73l3-8 3 8Z"/></g>
         <path d="${camino}" fill="none" stroke="#9a3324" stroke-width=".9" stroke-dasharray="2 1.6"/>
+        <defs><filter id="boceto" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.1"/></filter></defs>
+        <g transform="translate(40 53) scale(.62)" filter="url(#boceto)" opacity=".88" fill="none" stroke="#6b4c25" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-4 27.5Q16 29.5 44 27M2 30Q14 31 30 30" stroke-width=".6" opacity=".7"/>
+          <path d="M3 25Q2 23.5 4 22.5L35 8Q38.5 6.8 38.8 10L39 24.5Q39 26 37 26H5Q3.4 26 3 25Z" fill="#f0cf7a" fill-opacity=".75"/>
+          <path d="M4 22.8L35 9" stroke-width=".5" opacity=".6"/>
+          <ellipse cx="33" cy="17" rx="2.3" ry="1.8" fill="#c99a3c" fill-opacity=".55"/><ellipse cx="10.5" cy="23.2" rx="1.8" ry="1.2" fill="#c99a3c" fill-opacity=".55"/><ellipse cx="31" cy="23.2" rx="1.6" ry="1.1" fill="#c99a3c" fill-opacity=".55"/>
+          <ellipse cx="21" cy="20.2" rx="6.2" ry="5" fill="#9a7433" fill-opacity=".6"/>
+          <circle cx="17.6" cy="14.6" r="2.5" fill="#cdbfa6"/><circle cx="24.4" cy="14.6" r="2.5" fill="#cdbfa6"/>
+          <circle cx="17.6" cy="14.6" r="1.2" fill="#e9b3a6" stroke="none"/><circle cx="24.4" cy="14.6" r="1.2" fill="#e9b3a6" stroke="none"/>
+          <path d="M15.8 19.6Q15.5 14.8 21 14.6Q26.5 14.8 26.2 19.6Q25.5 23 21 23Q16.5 23 15.8 19.6Z" fill="#d6c9b0"/>
+          <circle cx="18.9" cy="18.3" r=".7" fill="#4a3318" stroke="none"/><circle cx="23.1" cy="18.3" r=".7" fill="#4a3318" stroke="none"/>
+          <path d="M20.2 20.2Q21 21 21.8 20.2" stroke-width=".5"/><circle cx="21" cy="19.6" r=".6" fill="#d98a8a" stroke="none"/>
+          <path d="M15.4 19.6L11.4 18.8M15.5 20.6L11.6 21.4M26.6 19.6L30.6 18.8M26.5 20.6L30.4 21.4" stroke-width=".4"/>
+          <path d="M18.4 23.2Q18 25 19.4 25M23.6 23.2Q24 25 22.6 25" stroke-width=".6"/>
+          <path d="M39 24Q46 24 45 18Q44 14 47 13" stroke-width=".7"/>
+        </g>
         <g transform="translate(90 63)" stroke="#7a5a34" stroke-width=".5" fill="#7a5a34"><circle r="6" fill="none"/><path d="M0-8L1.5-1.5L8 0L1.5 1.5L0 8L-1.5 1.5L-8 0L-1.5-1.5Z"/></g></svg>`;
     }
     const nota = h.crear("div", "pergamino");
     nota.setAttribute("aria-live", "polite");
     const marcas = h.crear("div", item.imagen ? "paradas-fila" : "paradas");
     const botones = paradas.map((p, i) => {
-      const b = h.boton(i === n - 1 ? "✕" : String(i + 1), "parada", () => {
+      const b = h.boton(i === n - 1 ? "?" : String(i + 1), "parada", () => {
         if (i > vistas) return;
         if (i === vistas) {
+          // La última parada (el queso) se abre con un código, si lo has puesto en contenidos.js
+          if (i === n - 1 && item.codigo) return pedirCodigo(b);
           vistas++;
           h.memoria.guardar(item.dia, vistas);
           if (i === n - 1) h.celebrar(80);
@@ -326,10 +345,46 @@
         actualizar();
       });
       if (!item.imagen) { b.style.left = `${sitios[i][0]}%`; b.style.top = `${sitios[i][1]}%`; }
-      if (i === n - 1) b.classList.add("parada--x");
+      if (i === n - 1) {
+        b.classList.add("parada--x");
+        b.innerHTML = QUESO;
+      }
       marcas.append(b);
       return b;
     });
+    function pedirCodigo(origen) {
+      const f = h.crear("form", "codigo-queso");
+      f.noValidate = true;
+      const l = h.crear("label", "", "Para abrir el queso escribe el código:");
+      const campo = h.crear("input");
+      Object.assign(campo, { maxLength: 12, autocomplete: "off", spellcheck: false });
+      campo.setAttribute("autocapitalize", "characters");
+      l.append(campo);
+      const aviso = h.crear("p", "codigo-queso__aviso");
+      aviso.setAttribute("role", "status");
+      const ok = h.crear("button", "btn", "Abrir");
+      ok.type = "submit";
+      f.append(l, ok, aviso);
+      f.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const limpio = (t) => String(t).trim().toUpperCase();
+        if (limpio(campo.value) !== limpio(item.codigo)) {
+          aviso.textContent = "Ese no es el código. Prueba otra vez.";
+          f.classList.remove("error");
+          void f.offsetWidth;
+          f.classList.add("error");
+          campo.select();
+          return;
+        }
+        vistas++;
+        h.memoria.guardar(item.dia, vistas);
+        h.celebrar(90);
+        leer(n - 1);
+        actualizar();
+      });
+      nota.replaceChildren(f);
+      campo.focus();
+    }
     function leer(i) {
       nota.replaceChildren(h.crear("h3", "", paradas[i].nombre), parrafo(h, paradas[i].pista));
     }
@@ -338,7 +393,7 @@
         b.classList.toggle("hecha", i < vistas);
         b.classList.toggle("siguiente", i === vistas);
         b.setAttribute("aria-disabled", String(i > vistas));
-        b.setAttribute("aria-label", `${i === n - 1 ? "Tesoro" : "Parada " + (i + 1)}${i > vistas ? ", todavía bloqueada" : ""}`);
+        b.setAttribute("aria-label", `${i === n - 1 ? "Queso del tesoro" : "Parada " + (i + 1)}${i > vistas ? ", todavía bloqueada" : ""}`);
       });
     }
     mapa.append(marcas);
