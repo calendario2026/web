@@ -65,12 +65,13 @@ window.SORPRESAS = [
   /* 5 · MAPA DEL TESORO. Entre 2 y 7 paradas; la última es el tesoro (la X).
      Si prefieres tu propio dibujo, añade:  imagen: "assets/fotos/mapa.jpg"  */
   { dia: 5, portada: "brujula", tipo: "mapa",
-    titulo: "EL ONE PIECE",
+    titulo: "EL QUESO PERDIDO",
+    codigo: "RAT",   // código que abre la última parada. Borra esta línea para quitarlo.
     paradas: [
-      { nombre: "Primera parada", pista: "Donde oficialmente nos hicimos novios" },
-      { nombre: "Segunda parada", pista: "Donde nos comimos unas hambueguesas de food truck un poco decepcionantes" },
-      { nombre: "Tercera parada", pista: "Donde me manché un pantalón blanco de queso roquefort" },
-      { nombre: "TESORO", pista: "Donde descansa un tesoro arrebatado de la historia de Linares" }
+      { nombre: "Primera letra", pista: "Negro soy, y cuanto más me giras más lejos hablo" },
+      { nombre: "Segunda letra", pista: "La pared donde descansa la gran manzana" },
+      { nombre: "Tercera letra", pista: "Entre lujosas botellas de oro encontrarás la última letra" },
+      { nombre: "Queso perdido", pista: "El queso se esconde tras una tormenta japonesa" }
     ] },
 
   /* 6 · PRIMER FRAGMENTO DEL CÓDIGO */
