@@ -179,3 +179,17 @@ details summary { cursor: pointer; padding: 8px; text-align: center; }
 .perdidos h3 { margin: 0 0 10px; font-size: 1.15rem; }
 .perdidos ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .perdidos li { padding: 8px 14px; border: 2px dashed currentColor; border-radius: 10px; opacity: .75; overflow-wrap: anywhere; }
+
+/* Última parada: un queso dibujado */
+.parada.parada--x, .parada.parada--x.hecha, .parada.parada--x.siguiente { width: 66px; height: 48px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; display: grid; place-items: center; }
+.parada--x svg { width: 100%; height: 100%; overflow: visible; display: block; transition: transform .2s; }
+.parada--x.siguiente { animation: none; }
+.parada--x.siguiente svg { animation: latir 1.3s ease-in-out infinite; filter: drop-shadow(0 0 6px #fff3d4) drop-shadow(0 0 3px #b22f27); }
+.parada--x.hecha svg { filter: drop-shadow(0 0 4px #3f7650); }
+.parada--x[aria-disabled="true"] svg { filter: grayscale(.5); }
+@keyframes latir { 50% { transform: scale(1.1) rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .parada--x.siguiente svg { animation: none; } }
+.codigo-queso { display: grid; gap: 10px; justify-items: center; font: 1.2rem var(--texto); }
+.codigo-queso input { display: block; margin: 8px auto 0; width: 9ch; padding: 8px; font: 700 1.6rem var(--titulos); text-align: center; text-transform: uppercase; letter-spacing: .15em; border: 2px solid #8d6a35; border-radius: 8px; background: #fffaf0; color: #2a1b08; }
+.codigo-queso__aviso { margin: 0; min-height: 1.3em; color: #8a1f1f; font: 1rem var(--texto); }
+.codigo-queso.error { animation: sacudir .4s; }
