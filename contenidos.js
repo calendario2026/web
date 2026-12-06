@@ -86,10 +86,14 @@ window.SORPRESAS = [
   { dia: 7, portada: "cuestionario", tipo: "test",
     titulo: "¿Cuánto sabes de nosotros?",
     preguntas: [
-      { pregunta: "¿Cuál fue el primer sitio al que fuimos juntos (fuera de Baeza y Linares)?", opciones: ["Málaga", "Granada", "Valencia"], correcta: 1 },
+      { pregunta: "¿Cuál fue el primer sitio al que fuimos juntos (fuera de Baeza y Linares)?", opciones: [{ texto: "Málaga", foto: "assets/fotos/siete/torremolinos.jpg" },
+    { texto: "Granada", foto: "assets/fotos/siete/granada.jpg" },
+    { texto: "Valencia", foto: "assets/fotos/siete/biopark.jpg" }], correcta: 1 },
       { pregunta: "¿Qué ropa llevaba Adri la primera vez que nos vimos?", opciones: ["Sudadera nike negra, camiseta negra de deporte y pantalones chandal grises.", "Sudadera puma blanca, camiseta negra de deporte y pantalones chandal negros", "Sudadera bershka morada, camiseta negra de deporte y pantalones vaqueros negros"], correcta: 2 },
       { pregunta: "¿Qué detalle tuyo me hizo enamorarme de ti?", opciones: ["Que me pasaras la lengua por la nariz", "Que te fliparan mis brazos", "Que te sentaras encima mía gran parte de la noche"], correcta: 0 },
-      { pregunta: "¿Donde fué nuestra primera cena fuera juntos?", opciones: ["Burguer King en Linares", "Bar en Baeza", "Kebab en Baeza"], correcta: 1 }
+      { pregunta: "¿Donde fué nuestra primera cena fuera juntos?", opciones: [{ texto: "Burguer King en Linares", foto: "assets/fotos/siete/bk.png" },
+    { texto: "Bar en Baeza", foto: "assets/fotos/siete/bar.png" },
+    { texto: "Kebab en Baeza", foto: "assets/fotos/siete/kbb.png" }], correcta: 1 }
     ],
     resultados: [
       { desde: 0,   texto: "Vaya tela Marta, no me quieres" },
