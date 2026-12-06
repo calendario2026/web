@@ -422,6 +422,8 @@
   };
 
   /* ---------- 7, 15, 22. Test ---------- */
+  // Una opción puede ser un texto o { texto, foto }
+  const textoOpcion = (o) => (o && typeof o === "object" ? o.texto || "" : String(o));
   X.test = (cuerpo, item, h) => {
     const preguntas = item.preguntas || [];
     const firma = JSON.stringify(preguntas);
@@ -445,8 +447,10 @@
       seguir.hidden = true;
       const veredicto = parrafo(h, "", "test__veredicto");
       veredicto.setAttribute("role", "status");
-      q.opciones.forEach((texto, n) => {
-        const b = h.boton(texto, "opcion", () => {
+      if (q.opciones.some((o) => o && o.foto)) opciones.classList.add("test__opciones--fotos", `test__opciones--n${q.opciones.length}`);
+      q.opciones.forEach((op, n) => {
+        const texto = textoOpcion(op);
+        const b = h.boton(op && op.foto ? "" : texto, "opcion", () => {
           if (respuestas.length > i) return;
           respuestas.push(n);
           h.memoria.guardar(item.dia, { firma, respuestas });
@@ -460,9 +464,20 @@
           seguir.hidden = false;
           seguir.focus();
         });
+        if (op && op.foto) {
+          b.classList.add("opcion--foto");
+          b.append(medio(h, "img", op.foto, op.fotoAlt || texto || `Opción ${n + 1}`));
+          if (texto) b.append(h.crear("span", "", texto));
+        }
         opciones.append(b);
       });
-      zona.replaceChildren(parrafo(h, `Pregunta ${i + 1} de ${preguntas.length}`), barra, titulo, opciones, veredicto, centrado(h, seguir));
+      const partes = [parrafo(h, `Pregunta ${i + 1} de ${preguntas.length}`), barra, titulo];
+      if (q.foto) {
+        const marco = h.crear("figure", "test__foto");
+        marco.append(medio(h, "img", q.foto, q.fotoAlt || `Foto de la pregunta ${i + 1}`));
+        partes.push(marco);
+      }
+      zona.replaceChildren(...partes, opciones, veredicto, centrado(h, seguir));
       if (i) titulo.focus();
     }
 
@@ -477,7 +492,7 @@
       if (premio) caja.append(parrafo(h, premio.texto, "frase-final"));
       const repaso = h.crear("details");
       repaso.append(h.crear("summary", "", "Ver mis respuestas"));
-      preguntas.forEach((q, i) => repaso.append(parrafo(h, `${q.pregunta} → ${q.opciones[respuestas[i]]}`)));
+      preguntas.forEach((q, i) => repaso.append(parrafo(h, `${q.pregunta} → ${textoOpcion(q.opciones[respuestas[i]])}`)));
       const otra = h.boton("Repetir el test", "btn btn--suave", () => {
         respuestas = [];
         h.memoria.guardar(item.dia, { firma, respuestas });
