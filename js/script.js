@@ -309,23 +309,29 @@
 
   /* ---------- Nieve ---------- */
   function nieve() {
+    /* ===== AJUSTES DE LA NIEVE (cambia solo estos números) ===== */
+    const MAXIMO_COPOS = 60;     // cantidad máxima de copos (menos = menos nieve)
+    const COPOS_POR_PIXEL = 14;  // en pantallas estrechas salen menos: ancho ÷ este número
+    const TAMANO_MIN = 1;        // tamaño del copo más pequeño
+    const TAMANO_EXTRA = 1.8;    // cuánto más grande puede ser (copo = MIN hasta MIN+EXTRA)
+    const OPACIDAD = 0.75;       // 0 = invisible, 1 = blanco total
+    const VELOCIDAD = 0.35;      // velocidad de caída
     const lienzo = $("#nieve");
     const ctx = lienzo.getContext("2d");
-    const control = $("#boton-nieve");
-    let copos = [], cuadro, pausa = false;
+    let copos = [], cuadro;
     function ajustar() {
       lienzo.width = innerWidth;
       lienzo.height = innerHeight;
-      copos = Array.from({ length: Math.min(100, innerWidth / 12) | 0 }, () =>
-        ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 0.8 + Math.random() * 2, f: Math.random() * 7 }));
+      copos = Array.from({ length: Math.min(MAXIMO_COPOS, innerWidth / COPOS_POR_PIXEL) | 0 }, () =>
+        ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: TAMANO_MIN + Math.random() * TAMANO_EXTRA, f: Math.random() * 7 }));
     }
     function caer(t) {
       ctx.clearRect(0, 0, lienzo.width, lienzo.height);
-      ctx.fillStyle = "rgba(255,255,255,.6)";
+      ctx.fillStyle = `rgba(255,255,255,${OPACIDAD})`;
       ctx.beginPath();
       copos.forEach((c) => {
-        c.y += c.r * 0.3;
-        c.x += Math.sin(t / 1600 + c.f) * 0.25;
+        c.y += c.r * (menosMovimiento.matches ? VELOCIDAD / 3 : VELOCIDAD);
+        c.x += Math.sin(t / 1600 + c.f) * (menosMovimiento.matches ? 0.1 : 0.35);
         if (c.y > lienzo.height + 4) { c.y = -4; c.x = Math.random() * lienzo.width; }
         ctx.moveTo(c.x + c.r, c.y);
         ctx.arc(c.x, c.y, c.r, 0, 7);
@@ -335,13 +341,10 @@
     }
     function actualizar() {
       cancelAnimationFrame(cuadro);
-      const activa = !pausa && !menosMovimiento.matches;
-      lienzo.hidden = !activa;
-      control.hidden = menosMovimiento.matches;
-      control.textContent = pausa ? "Activar nieve" : "Pausar nieve";
-      if (activa) cuadro = requestAnimationFrame(caer);
+      // La nieve se ve siempre; con "reducir movimiento" cae mucho más despacio
+      lienzo.hidden = false;
+      cuadro = requestAnimationFrame(caer);
     }
-    control.addEventListener("click", () => { pausa = !pausa; actualizar(); });
     menosMovimiento.addEventListener("change", actualizar);
     addEventListener("resize", ajustar);
     ajustar();

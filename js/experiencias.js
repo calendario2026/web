@@ -45,6 +45,40 @@
     cuerpo.append(marco);
   };
 
+  /* ---------- Imagen que aparece lentamente sola (pista del 23) ---------- */
+  X.fotolenta = (cuerpo, item, h) => {
+    const total = Math.max(3, Number(item.segundos) || 25) * 1000;
+    let visto = Math.min(Number(h.memoria.dato(item.dia)) || 0, total); // ms ya contemplados (se guarda)
+    const marco = h.crear("figure", "lenta");
+    const img = medio(h, "img", item.src, item.alt);
+    marco.append(img);
+    const leyenda = h.crear("figcaption", "", item.mensaje || "");
+    leyenda.hidden = true;
+    cuerpo.append(marco, leyenda);
+    function pintar() {
+      const t = visto / total;                 // 0 → 1
+      const f = 1 - (1 - t) * (1 - t);        // empieza algo más rápido y se remansa
+      img.style.opacity = String(0.05 + 0.95 * f);
+      img.style.filter = `blur(${((1 - t) * 18).toFixed(1)}px) brightness(${(0.35 + 0.65 * f).toFixed(2)})`;
+      leyenda.hidden = !(t >= 1 && item.mensaje);
+    }
+    pintar();
+    if (visto >= total) return;
+    let antes = performance.now(), guardado = 0;
+    const cuadro = (ahora) => {
+      if (!h.sigueAbierto()) return;
+      visto = Math.min(total, visto + (ahora - antes));
+      antes = ahora;
+      pintar();
+      if (visto - guardado > 1000 || visto >= total) { h.memoria.guardar(item.dia, Math.round(visto)); guardado = visto; }
+      if (visto >= total) { h.celebrar(60); return; }
+      requestAnimationFrame(cuadro);
+    };
+    requestAnimationFrame(cuadro);
+    // al cerrar, se guarda por dónde iba
+    h.alCerrar(() => h.memoria.guardar(item.dia, Math.round(visto)));
+  };
+
   /* ---------- 3. Lista: se descubre una a una ---------- */
   X.lista = (cuerpo, item, h) => {
     const cosas = item.cosas || [];
@@ -505,6 +539,26 @@
   };
 
   /* ---------- 8, 13. Rasca y gana ---------- */
+  // Un premio puede ser un texto o { texto, probabilidad } (en %). Los que no llevan
+  // probabilidad se reparten a partes iguales lo que falta hasta 100. Si no suman 100, se ajusta proporcionalmente.
+  function pesosPremios(premios) {
+    const lista = (premios || []).map((p) => (p && typeof p === "object"
+      ? { texto: String(p.texto ?? ""), peso: Number.isFinite(Number(p.probabilidad)) && p.probabilidad !== "" && p.probabilidad != null ? Math.max(0, Number(p.probabilidad)) : null }
+      : { texto: String(p), peso: null }));
+    const fijo = lista.reduce((t, p) => t + (p.peso ?? 0), 0);
+    const libres = lista.filter((p) => p.peso === null);
+    libres.forEach((p) => { p.peso = Math.max(0, 100 - fijo) / libres.length; });
+    if (lista.length && lista.every((p) => p.peso === 0)) lista.forEach((p) => { p.peso = 1; });
+    return lista;
+  }
+  function sortearPremio(premios) {
+    const lista = pesosPremios(premios);
+    const total = lista.reduce((t, p) => t + p.peso, 0);
+    // número aleatorio entre 0 y total (criptográfico)
+    let r = (crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296) * total;
+    for (const p of lista) { if (r < p.peso) return p.texto; r -= p.peso; }
+    return lista[lista.length - 1].texto;
+  }
   X.rasca = (cuerpo, item, h) => {
     const leer = () => h.memoria.dato(item.dia) || {};
     const zona = h.crear("div", "boleto");
@@ -518,7 +572,7 @@
     const terminado = () => {
       ayuda.textContent = `Premio: ${leer().premio}. Este boleto ya está rascado; puedes volver a verlo cuando quieras.`;
       // Los demás premios: solo se enseñan cuando el boleto ya está rascado
-      const perdidos = [...(item.premios || [])];
+      const perdidos = pesosPremios(item.premios).map((p) => p.texto);
       const ganado = perdidos.indexOf(leer().premio);
       if (ganado !== -1) perdidos.splice(ganado, 1);
       if (!perdidos.length) return;
@@ -528,8 +582,18 @@
       caja.append(h.crear("h3", "", "Lo que se te ha escapado"), lista);
       ayuda.after(caja);
     };
+    // Solo en la versión de pruebas: volver a sortear para comprobar las probabilidades
+    const repetirPruebas = () => {
+      if (typeof MODO === "undefined" || !MODO.pruebas) return;
+      const otra = h.boton("🔁 Sortear otra vez (solo en pruebas)", "btn btn--suave", () => {
+        h.memoria.guardar(item.dia, {});
+        cuerpo.replaceChildren();
+        X.rasca(cuerpo, item, h);
+      });
+      cuerpo.append(centrado(h, otra));
+    };
     cuerpo.append(zona, ayuda);
-    if (leer().revelado) return terminado();
+    if (leer().revelado) { terminado(); return repetirPruebas(); }
     if (!item.premios || !item.premios.length) throw new Error("la lista de premios está vacía");
 
     const lienzo = h.crear("canvas", "boleto__lamina");
@@ -562,8 +626,7 @@
     function sortear() {
       let d = leer();
       if (!d.premio) {
-        const azar = crypto.getRandomValues(new Uint32Array(1))[0] % item.premios.length;
-        d = { premio: item.premios[azar], revelado: false };
+        d = { premio: sortearPremio(item.premios), revelado: false };
         h.memoria.guardar(item.dia, d);
       }
       texto.textContent = d.premio;
@@ -574,6 +637,7 @@
       lienzo.remove();
       teclado.remove();
       terminado();
+      repetirPruebas();
       h.celebrar(90);
     }
     let anterior = null;
