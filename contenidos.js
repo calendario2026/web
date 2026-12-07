@@ -86,14 +86,16 @@ window.SORPRESAS = [
   { dia: 7, portada: "cuestionario", tipo: "test",
     titulo: "¿Cuánto sabes de nosotros?",
     preguntas: [
-      { pregunta: "¿Cuál fue el primer sitio al que fuimos juntos (fuera de Baeza y Linares)?", opciones: [{ texto: "Málaga", foto: "assets/fotos/siete/torremolinos.jpg" },
-    { texto: "Granada", foto: "assets/fotos/siete/granada.jpg" },
-    { texto: "Valencia", foto: "assets/fotos/siete/biopark.jpg" }], correcta: 1 },
+      { pregunta: "¿Cuál fue el primer sitio al que fuimos juntos (fuera de Baeza y Linares)?", opciones: [
+        { texto: "Málaga", foto: "assets/fotos/siete/torremolinos.jpg" },
+        { texto: "Granada", foto: "assets/fotos/siete/granada.jpg" },
+        { texto: "Valencia", foto: "assets/fotos/siete/biopark.jpg" }], correcta: 1 },
       { pregunta: "¿Qué ropa llevaba Adri la primera vez que nos vimos?", opciones: ["Sudadera nike negra, camiseta negra de deporte y pantalones chandal grises.", "Sudadera puma blanca, camiseta negra de deporte y pantalones chandal negros", "Sudadera bershka morada, camiseta negra de deporte y pantalones vaqueros negros"], correcta: 2 },
       { pregunta: "¿Qué detalle tuyo me hizo enamorarme de ti?", opciones: ["Que me pasaras la lengua por la nariz", "Que te fliparan mis brazos", "Que te sentaras encima mía gran parte de la noche"], correcta: 0 },
-      { pregunta: "¿Donde fué nuestra primera cena fuera juntos?", opciones: [{ texto: "Burguer King en Linares", foto: "assets/fotos/siete/bk.png" },
-    { texto: "Bar en Baeza", foto: "assets/fotos/siete/bar.png" },
-    { texto: "Kebab en Baeza", foto: "assets/fotos/siete/kbb.png" }], correcta: 1 }
+      { pregunta: "¿Donde fué nuestra primera cena fuera juntos?", opciones: [
+        { texto: "Burguer King en Linares", foto: "assets/fotos/siete/bk.png" },
+        { texto: "Bar en Baeza", foto: "assets/fotos/siete/bar.png" },
+        { texto: "Kebab en Baeza", foto: "assets/fotos/siete/kbb.png" }], correcta: 1 }
     ],
     resultados: [
       { desde: 0,   texto: "Vaya tela Marta, no me quieres" },
@@ -105,7 +107,12 @@ window.SORPRESAS = [
   /* 8 · RASCA Y GANA. Sale UN premio al azar y solo se rasca una vez. */
   { dia: 8, portada: "boleto", tipo: "rasca",
     titulo: "Rasca y gana",
-    premios: ["Masaje en los pies", "Ver una serie/peli, la que tú quieras", "Elige mi ropa para la próxima cita", "Te pago el próximo capricho (premio gordo)"] },
+    premios: [
+      { texto: "Masaje en los pies", probabilidad: 20 },
+      { texto: "Ver una serie/peli, la que tú quieras", probabilidad: 35 },
+      { texto: "Elige mi ropa para la próxima cita", probabilidad: 35 },
+      { texto: "Te pago el próximo capricho (premio gordo)", probabilidad: 10 }
+    ] },
 
   /* 9 · VALE PARA HACER PIZZA CASERA */
   { dia: 9, portada: "pizza", tipo: "vale", icono: "🍕",
@@ -127,7 +134,7 @@ window.SORPRESAS = [
 
   /* 12 · INVITACIÓN A CENAR */
   { dia: 12, portada: "cena", tipo: "invitacion", icono: "🍔",
-    titulo: "Te invito a cenar",
+    titulo: "Te invito a comer",
     lugar: "HARLEM SMASH BURGUER",
     fecha: "12/12/2026", hora: "14:00",
     texto: "Unas hamburguesitas o que" },
@@ -135,7 +142,12 @@ window.SORPRESAS = [
   /* 13 · SEGUNDO RASCA Y GANA */
   { dia: 13, portada: "ruleta", tipo: "rasca",
     titulo: "¿Vuelves a probar suerte?",
-    premios: ["Día de mimos y atención exclusiva", "Masaje relajante completo", "Te hago la comida/cena que quieras", "A tus órdenes por un día (premio gordo)"] },
+    premios: [
+      { texto: "Día de mimos y atención exclusiva", probabilidad: 30 },
+      { texto: "Masaje relajante completo", probabilidad: 25 },
+      { texto: "Te hago la comida/cena que quieras", probabilidad: 35 },
+      { texto: "A tus órdenes por un día (premio gordo)", probabilidad: 10 }
+    ] },
 
   /* 14 · VÍDEO (MP4). "poster" es una imagen previa opcional. */
   { dia: 14, portada: "claqueta", tipo: "video",
@@ -147,11 +159,31 @@ window.SORPRESAS = [
   { dia: 15, portada: "lupa", tipo: "test",
     titulo: "¿Cuánto me conoces?",
     preguntas: [
-      { pregunta: "¿Cual es mi canción favorita?", opciones: ["Creep - Radiohead", "SKELETONS - Travis Scott", "The Show Must Go On - Queen"], correcta: 1 },
-      { pregunta: "¿Cual es mi grupo musical favorito?", opciones: ["Tame Impala", "Queen", "Gorillaz"], correcta: 0 },
-      { pregunta: "De estos países, ¿Cual me gustaría visitar antes?", opciones: ["Noruega", "Alemania", "Japón"], correcta: 2 },
-      { pregunta: "¿Cual fué mi primera videoconsola?", opciones: ["PSP", "Nintendo DS", "PlayStation 3"], correcta: 1 },
-      { pregunta: "Entre estas comidas, ¿Cual preferiría comerme?", opciones: ["Gnocchis, tequeños y chili cheese bites", "Pizza de peperonni con queso de rulo y cebolla", "Bocata lomo, queso, alioli y huevo"], correcta: 2 }
+      { pregunta: "¿Cual es mi canción favorita?", opciones: [
+        { texto: "Creep - Radiohead", foto: "assets/fotos/quince/creep.jpg" },
+        { texto: "SKELETONS - Travis Scott", foto: "assets/fotos/quince/skeletons.jpg" },
+        { texto: "90210 - Travis Scott", foto: "assets/fotos/quince/90210.jpg" },
+        { texto: "The Show Must Go On - Queen", foto: "assets/fotos/quince/tsmgo.jpg" }], correcta: 1 },
+      { pregunta: "¿Cual es mi grupo musical favorito?", opciones: [
+        { texto: "Tame Impala", foto: "assets/fotos/quince/tame.jpg" },
+        { texto: "Queen", foto: "assets/fotos/quince/queen.jpg" },
+        { texto: "Gorillaz", foto: "assets/fotos/quince/gorillaz.jpg" },
+        { texto: "Estopa", foto: "assets/fotos/quince/estopa.jpg" }], correcta: 0 },
+      { pregunta: "De estos países, ¿Cual me gustaría visitar antes?", opciones: [
+        { texto: "Japón", foto: "assets/fotos/quince/tk.jpg" },
+        { texto: "Alemania", foto: "assets/fotos/quince/gmny.jpg" },
+        { texto: "Los Angeles", foto: "assets/fotos/quince/la.jpg" },
+        { texto: "Noruega", foto: "assets/fotos/quince/nw.jpg" }], correcta: 3 },
+      { pregunta: "¿Cual fué mi primera videoconsola?", opciones: [
+        { texto: "PlayStation 3", foto: "assets/fotos/quince/ps3.jpg" },
+        { texto: "Nintendo DS", foto: "assets/fotos/quince/ds.png" },
+        { texto: "PSP", foto: "assets/fotos/quince/psp.png" },
+        { texto: "Xbox 360", foto: "assets/fotos/quince/360.jpg" }], correcta: 1 },
+      { pregunta: "¿Cual es mi album favorito de Travis?", opciones: [
+        { texto: "Rodeo", foto: "assets/fotos/quince/90210.jpg" },
+        { texto: "Birds In The Trap Sing McKnight", foto: "assets/fotos/quince/bitt.jpg" },
+        { texto: "ASTROWORLD", foto: "assets/fotos/quince/skeletons.jpg" },
+        { texto: "UTOPIA", foto: "assets/fotos/quince/utopia.jpg" }], correcta: 2 }
     ],
     resultados: [
       { desde: 0,   texto: "Que poco me conoces no?" },
@@ -221,9 +253,12 @@ window.SORPRESAS = [
     resultados: [ { desde: 0, texto: "No sabía que más poner jajajaja" } ] },
 
   /* 23 · PISTA SOBRE EL DÍA 24 */
-  { dia: 23, portada: "llave", tipo: "mensaje",
-    titulo: "Una pista para mañana",
-    texto: "Me pica el ojete" },
+  { dia: 23, portada: "llave", tipo: "fotolenta",
+  titulo: "Una pista para mañana",
+  src: "assets/fotos/pista.jpg",
+  alt: "pista",
+  segundos: 5,
+  mensaje: "" },
 
   /* 24 · CAJA MISTERIOSA
      Cuando sepas qué es, rellena "bloques". Puedes combinar:
