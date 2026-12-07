@@ -5,13 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a1128">
   <title>Calendario de Adviento</title>
+  <!-- Icono al añadir a la pantalla de inicio (iPhone). Cambia el nombre corto aquí abajo si quieres. -->
+  <meta name="apple-mobile-web-app-title" content="Adviento">
+  <meta name="application-name" content="Adviento">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icono/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icono/favicon-32.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/estilos.css">
   <link rel="stylesheet" href="css/portadas.css">
   <link rel="stylesheet" href="css/experiencias.css">
+  <link rel="stylesheet" href="css/ampliar.css">
 </head>
 <body>
   <canvas id="nieve" aria-hidden="true"></canvas>
-  <div class="guirnalda" aria-hidden="true"></div>
 
   <header class="portada">
     <h1 id="titulo">Calendario de Adviento</h1>
@@ -29,9 +37,12 @@
     <ol id="calendario" class="calendario"></ol>
   </main>
 
-  <footer>
-    <button <type="button" id="boton-nieve" class="btn btn--suave">Pausar nieve></button>
-    <img src="assets/pueblo.svg" alt="" width="1200" height="170">
+  <!-- Baeza y Linares: solo decoración, debajo del calendario -->
+  <footer class="panorama">
+    <picture>
+      <source media="(max-width: 700px)" srcset="assets/panorama-movil.svg" width="600" height="210">
+      <img src="assets/panorama.svg" width="1440" height="290" alt="">
+    </picture>
   </footer>
 
   <dialog id="escenario" class="escenario" aria-label="Abriendo la puerta" tabindex="-1"></dialog>
@@ -55,5 +66,6 @@
   <script src="js/portadas.js"></script>
   <script src="js/experiencias.js"></script>
   <script src="js/script.js"></script>
+  <script src="js/ampliar.js"></script>
 </body>
 </html>
