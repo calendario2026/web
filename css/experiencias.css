@@ -209,3 +209,7 @@ details summary { cursor: pointer; padding: 8px; text-align: center; }
 .opcion--foto { align-content: space-between; }
 .opcion--foto .falta { margin: 0; font-size: .8rem; }
 .opcion--foto span { font-weight: 600; }
+
+/* Imagen que aparece lentamente */
+.lenta { margin: 0 auto; width: fit-content; max-width: 100%; border: 6px solid #fffaf0; border-radius: 12px; box-shadow: 0 4px 14px rgb(0 0 0 / .3); overflow: hidden; background: #0d1636; }
+.lenta > img { display: block; max-width: 100%; max-height: 60vh; height: auto; will-change: opacity, filter; }
