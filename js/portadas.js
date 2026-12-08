@@ -207,7 +207,7 @@
       <circle class="halo" cx="100" cy="124" r="82" fill="#ff8fc7" opacity=".16"/>
       <g class="m1"><path d="M100 194C58 164 30 138 30 103C30 78 48 62 69 62Q90 62 100 84Q110 62 131 62C152 62 170 78 170 103C170 138 142 164 100 194Z" fill="#ff6f9f"/>
         <g fill="none" stroke="#fff6e6" stroke-width="8" stroke-linecap="round">
-          <path d="M52 103q12-12 24 0t24 0t24 0t24 0"/><path d="M58 126q10.500 12 21 0t21 0t21 0t21 0"/><path d="M73 149q9-11 18 0t18 0t18 0"/></g></g>` },
+          <path d="M50 112Q100 94 150 112"/><path d="M62 133Q100 120 138 133"/><path d="M74 153Q100 145 126 153"/></g></g>` },
 
     /* Coche del tiempo retro (diseño propio) */
     tiempo: { fondo: ["#27206b", "#07061f"], arte: `
