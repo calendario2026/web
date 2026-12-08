@@ -205,3 +205,13 @@
 
 /* Estrellitas que giran al abrir */
 .animando .lamina .gira { transform-box: fill-box; transform-origin: center; animation: girar 1.2s ease-in-out; }
+
+/* 9 tier list: las filas entran de una en una */
+.animando .p-tier .fila { animation: fila-entra .55s cubic-bezier(.3, 1.3, .5, 1) both; }
+.animando .p-tier .f2 { animation-delay: .12s; } .animando .p-tier .f3 { animation-delay: .24s; }
+.animando .p-tier .f4 { animation-delay: .36s; } .animando .p-tier .f5 { animation-delay: .48s; }
+@keyframes fila-entra { from { translate: 70px 0; opacity: 0; } }
+
+/* 12 foto en silueta: cae la chincheta y rebota */
+.animando .p-chincheta .pin { animation: caer-pin 1.1s cubic-bezier(.3, 0, .6, 1) both; }
+@keyframes caer-pin { 0% { translate: 0 -70px; opacity: 0; } 40% { translate: 0 0; opacity: 1; } 58% { translate: 0 -16px; } 76% { translate: 0 0; } 88% { translate: 0 -5px; } 100% { translate: 0 0; } }
