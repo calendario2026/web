@@ -114,11 +114,21 @@ window.SORPRESAS = [
       { texto: "Te pago el próximo capricho (premio gordo)", probabilidad: 10 }
     ] },
 
-  /* 9 · VALE PARA HACER PIZZA CASERA */
-  { dia: 9, portada: "pizza", tipo: "vale", icono: "🍕",
-    titulo: "Vale por una pizza casera",
-    texto: "Una tarde para hacer pizza casera los dos juntos.",
-    condiciones: "Válido cuando tú quieras :)" },
+  /* 9 · TIER LIST
+     Los niveles van de mejor (arriba) a peor. Por defecto: S, A, B, C, D (puedes cambiar "letra" y "color").
+     Cada cosa puede ser un texto, o { texto, foto, nota }.
+     "nota" es opcional: si la pones, al tocar esa cosa se ve tu explicación debajo.
+     "foto" es opcional: una imagen pequeña cuadrada (por ejemplo assets/fotos/tier-1.jpg). */
+  { dia: 9, portada: "tier", tipo: "tierlist",
+    titulo: "[Tema de la tier list]",
+    niveles: [
+      { letra: "S", cosas: ["[Cosa 1]", { texto: "[Cosa 2]", nota: "[Por qué la he puesto aquí]" }] },
+      { letra: "A", cosas: ["[Cosa 3]", "[Cosa 4]"] },
+      { letra: "B", cosas: ["[Cosa 5]", { texto: "[Cosa 6]", foto: "assets/fotos/tier-6.jpg" }] },
+      { letra: "C", cosas: ["[Cosa 7]"] },
+      { letra: "D", cosas: ["[Cosa 8]"] }
+    ],
+    mensaje: "" },   // frase opcional al final
 
   /* 10 · TÍTULO A LA MEJOR NOVIA (tu foto en horizontal) */
   { dia: 10, portada: "roseta", tipo: "diploma",
@@ -132,12 +142,20 @@ window.SORPRESAS = [
     fragmento: "04", numero: 2,
     mensaje: "No lo pierdas de vista." },
 
-  /* 12 · INVITACIÓN A CENAR */
-  { dia: 12, portada: "cena", tipo: "invitacion", icono: "🍔",
-    titulo: "Te invito a comer",
-    lugar: "HARLEM SMASH BURGUER",
-    fecha: "12/12/2026", hora: "14:00",
-    texto: "Unas hamburguesitas o que" },
+  /* 12 · RETO: ¿DÓNDE SE TOMÓ LA FOTO?
+     "recorte": vuestra imagen en PNG con fondo transparente o negro (se ve sobre negro).
+     "original": la foto completa. Al elegir una opción (acierte o no) el recorte se funde y aparece la original.
+     Las dos imágenes deberían tener las mismas proporciones. "correcta" es el número de la opción buena (0 = la primera);
+     bórralo si no quieres que haya acierto o fallo. */
+  { dia: 12, portada: "chincheta", tipo: "dondefoto",
+    titulo: "Un reto",
+    pregunta: "¿Dónde nos hicimos esta foto?",
+    recorte: "assets/fotos/dia-12-recorte.png",
+    original: "assets/fotos/dia-12-original.jpg",
+    alt: "[Describe la foto original]",
+    opciones: ["[Lugar A]", "[Lugar B]", "[Lugar C]"],
+    correcta: 0,
+    mensaje: "" },   // recuerdo opcional que sale al final
 
   /* 13 · SEGUNDO RASCA Y GANA */
   { dia: 13, portada: "ruleta", tipo: "rasca",
