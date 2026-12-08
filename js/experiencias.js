@@ -79,6 +79,95 @@
     h.alCerrar(() => h.memoria.guardar(item.dia, Math.round(visto)));
   };
 
+  /* ---------- Tier list (día 9) ---------- */
+  const NIVELES_TIER = [
+    { letra: "S", color: "#ff7f7f" }, { letra: "A", color: "#ffbf7f" }, { letra: "B", color: "#ffdf7f" },
+    { letra: "C", color: "#bfff7f" }, { letra: "D", color: "#7fbfff" }
+  ];
+  X.tierlist = (cuerpo, item, h) => {
+    const niveles = (item.niveles || []).slice(0, 8);
+    const tabla = h.crear("div", "tier");
+    const nota = parrafo(h, "", "ayuda tier__nota");
+    nota.setAttribute("role", "status");
+    let hayNotas = false;
+    niveles.forEach((n, i) => {
+      const def = NIVELES_TIER[Math.min(i, NIVELES_TIER.length - 1)];
+      const fila = h.crear("div", "tier__fila");
+      fila.style.setProperty("--i", String(i));
+      const letra = h.crear("div", "tier__letra", n.letra ?? def.letra);
+      letra.style.background = n.color || def.color;
+      const cosas = h.crear("div", "tier__cosas");
+      (n.cosas || []).forEach((c) => {
+        const o = c && typeof c === "object" ? c : { texto: String(c) };
+        let el;
+        if (o.nota) {
+          hayNotas = true;
+          el = h.boton("", "tier__cosa tier__cosa--nota", () => {
+            nota.textContent = `${o.texto ? o.texto + ": " : ""}${o.nota}`;
+          });
+        } else el = h.crear("div", "tier__cosa");
+        if (o.foto) { el.classList.add("tier__cosa--foto"); el.append(medio(h, "img", o.foto, o.texto || "")); }
+        if (o.texto) el.append(h.crear("span", "", o.texto));
+        cosas.append(el);
+      });
+      fila.append(letra, cosas);
+      tabla.append(fila);
+    });
+    if (!niveles.length) tabla.append(parrafo(h, "Añade los niveles en contenidos.js", "falta"));
+    if (hayNotas) nota.textContent = "Toca las cosas que tengan marca para ver por qué están ahí.";
+    cuerpo.append(tabla, nota);
+    if (item.mensaje) cuerpo.append(parrafo(h, item.mensaje, "frase-final"));
+  };
+
+  /* ---------- Reto: ¿dónde se tomó la foto? (día 12) ---------- */
+  X.dondefoto = (cuerpo, item, h) => {
+    const opciones = (item.opciones || []).slice(0, 4);
+    const correcta = Number.isInteger(item.correcta) ? item.correcta : null;
+    const guardado = h.memoria.dato(item.dia);
+    let elegida = guardado && Number.isInteger(guardado.elegida) && guardado.elegida < opciones.length ? guardado.elegida : null;
+
+    const escena = h.crear("figure", "escena");
+    const original = medio(h, "img", item.original, item.alt || "La foto original");
+    original.classList.add("escena__original");
+    const recorte = medio(h, "img", item.recorte, "Silueta de la foto");
+    recorte.classList.add("escena__recorte");
+    original.addEventListener("load", () => {
+      if (original.naturalWidth) escena.style.aspectRatio = `${original.naturalWidth} / ${original.naturalHeight}`;
+    });
+    escena.append(original, recorte);
+
+    const titulo = h.crear("h3", "", item.pregunta || "¿Dónde nos hicimos esta foto?");
+    const caja = h.crear("div", "test__opciones");
+    const veredicto = parrafo(h, "", "test__veredicto");
+    veredicto.setAttribute("role", "status");
+    const recuerdo = parrafo(h, item.mensaje || "", "frase-final");
+    recuerdo.hidden = true;
+
+    function marcar() {
+      [...caja.children].forEach((o, k) => {
+        o.disabled = true;
+        if (correcta !== null && k === correcta) o.classList.add("correcta");
+      });
+      const b = caja.children[elegida];
+      b.classList.add(correcta === null ? "elegida" : elegida === correcta ? "correcta" : "fallo");
+      veredicto.textContent = correcta === null ? "Apuntado ♥" : elegida === correcta ? "¡Correcto! ♥" : "Casi. La respuesta buena está en verde.";
+      recuerdo.hidden = !item.mensaje;
+    }
+    opciones.forEach((texto, n) => {
+      const b = h.boton(String(texto), "opcion", () => {
+        if (elegida !== null) return;
+        elegida = n;
+        h.memoria.guardar(item.dia, { elegida });
+        escena.classList.add("revelada"); // transición: la silueta se funde y se abre la foto original
+        marcar();
+        if (correcta !== null && n === correcta) h.celebrar(60);
+      });
+      caja.append(b);
+    });
+    if (elegida !== null) { escena.classList.add("revelada", "escena--ya"); marcar(); }
+    cuerpo.append(escena, titulo, caja, veredicto, recuerdo);
+  };
+
   /* ---------- 3. Lista: se descubre una a una ---------- */
   X.lista = (cuerpo, item, h) => {
     const cosas = item.cosas || [];
