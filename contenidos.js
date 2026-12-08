@@ -114,21 +114,16 @@ window.SORPRESAS = [
       { texto: "Te pago el próximo capricho (premio gordo)", probabilidad: 10 }
     ] },
 
-  /* 9 · TIER LIST
-     Los niveles van de mejor (arriba) a peor. Por defecto: S, A, B, C, D (puedes cambiar "letra" y "color").
-     Cada cosa puede ser un texto, o { texto, foto, nota }.
-     "nota" es opcional: si la pones, al tocar esa cosa se ve tu explicación debajo.
-     "foto" es opcional: una imagen pequeña cuadrada (por ejemplo assets/fotos/tier-1.jpg). */
+  /* 9 · TIER LIST. Ella arrastra cada cosa al nivel que quiera.
+     "cosas" es lo que ella tiene que colocar (puede ser texto, o { texto, foto } con una imagen cuadrada pequeña).
+     "niveles" son las filas, de mejor (arriba) a peor. Por defecto: S, A, B, C, D (puedes cambiar "letra" y "color"). */
   { dia: 9, portada: "tier", tipo: "tierlist",
     titulo: "[Tema de la tier list]",
+    cosas: ["[Cosa 1]", "[Cosa 2]", "[Cosa 3]", "[Cosa 4]", "[Cosa 5]", { texto: "[Cosa 6]", foto: "assets/fotos/tier-6.jpg" }, "[Cosa 7]", "[Cosa 8]"],
     niveles: [
-      { letra: "S", cosas: ["[Cosa 1]", { texto: "[Cosa 2]", nota: "[Por qué la he puesto aquí]" }] },
-      { letra: "A", cosas: ["[Cosa 3]", "[Cosa 4]"] },
-      { letra: "B", cosas: ["[Cosa 5]", { texto: "[Cosa 6]", foto: "assets/fotos/tier-6.jpg" }] },
-      { letra: "C", cosas: ["[Cosa 7]"] },
-      { letra: "D", cosas: ["[Cosa 8]"] }
+      { letra: "S" }, { letra: "A" }, { letra: "B" }, { letra: "C" }, { letra: "D" }
     ],
-    mensaje: "" },   // frase opcional al final
+    mensaje: "" },   // frase opcional que sale cuando ha colocado todo
 
   /* 10 · TÍTULO A LA MEJOR NOVIA (tu foto en horizontal) */
   { dia: 10, portada: "roseta", tipo: "diploma",
