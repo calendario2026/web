@@ -79,17 +79,43 @@
     h.alCerrar(() => h.memoria.guardar(item.dia, Math.round(visto)));
   };
 
-  /* ---------- Tier list (día 9) ---------- */
+  /* ---------- Tier list (día 9): ella arrastra las cosas a su nivel ---------- */
   const NIVELES_TIER = [
     { letra: "S", color: "#ff7f7f" }, { letra: "A", color: "#ffbf7f" }, { letra: "B", color: "#ffdf7f" },
     { letra: "C", color: "#bfff7f" }, { letra: "D", color: "#7fbfff" }
   ];
   X.tierlist = (cuerpo, item, h) => {
     const niveles = (item.niveles || []).slice(0, 8);
+    // Todas las cosas arrancan en el banco. Si alguna estuviera dentro de un nivel (formato antiguo), también se suelta en el banco.
+    const todas = [...(item.cosas || []), ...niveles.flatMap((n) => n.cosas || [])]
+      .map((c) => (c && typeof c === "object" ? c : { texto: String(c) }));
     const tabla = h.crear("div", "tier");
-    const nota = parrafo(h, "", "ayuda tier__nota");
-    nota.setAttribute("role", "status");
-    let hayNotas = false;
+    const ayuda = parrafo(h, "Arrastra cada cosa a su nivel. Si te cuesta arrastrar, tócala y después toca el nivel.", "ayuda tier__nota");
+    ayuda.setAttribute("role", "status");
+    const banco = h.crear("div", "tier__banco");
+    banco.tabIndex = 0;
+    banco.setAttribute("aria-label", "Cosas por colocar");
+    const final = parrafo(h, item.mensaje || "", "frase-final");
+    final.hidden = true;
+    const reiniciar = h.boton("Empezar de nuevo", "btn btn--suave", () => {
+      els.forEach((el) => banco.append(el));
+      seleccion = null;
+      els.forEach((el) => el.classList.remove("elegida"));
+      guardar();
+      actualizarFin(false);
+    });
+    reiniciar.hidden = true;
+
+    const zonas = [];   // zonas[k] = contenedor del nivel k
+    const els = todas.map((o, i) => {
+      const el = h.boton("", "tier__cosa", null);
+      el.dataset.i = String(i);
+      if (o.foto) { el.classList.add("tier__cosa--foto"); el.append(medio(h, "img", o.foto, o.texto || "")); }
+      if (o.texto) el.append(h.crear("span", "", o.texto));
+      return el;
+    });
+    let seleccion = null;
+
     niveles.forEach((n, i) => {
       const def = NIVELES_TIER[Math.min(i, NIVELES_TIER.length - 1)];
       const fila = h.crear("div", "tier__fila");
@@ -97,75 +123,226 @@
       const letra = h.crear("div", "tier__letra", n.letra ?? def.letra);
       letra.style.background = n.color || def.color;
       const cosas = h.crear("div", "tier__cosas");
-      (n.cosas || []).forEach((c) => {
-        const o = c && typeof c === "object" ? c : { texto: String(c) };
-        let el;
-        if (o.nota) {
-          hayNotas = true;
-          el = h.boton("", "tier__cosa tier__cosa--nota", () => {
-            nota.textContent = `${o.texto ? o.texto + ": " : ""}${o.nota}`;
-          });
-        } else el = h.crear("div", "tier__cosa");
-        if (o.foto) { el.classList.add("tier__cosa--foto"); el.append(medio(h, "img", o.foto, o.texto || "")); }
-        if (o.texto) el.append(h.crear("span", "", o.texto));
-        cosas.append(el);
-      });
+      cosas.tabIndex = 0;
+      cosas.setAttribute("aria-label", `Nivel ${n.letra ?? def.letra}`);
+      zonas.push(cosas);
       fila.append(letra, cosas);
       tabla.append(fila);
     });
     if (!niveles.length) tabla.append(parrafo(h, "Añade los niveles en contenidos.js", "falta"));
-    if (hayNotas) nota.textContent = "Toca las cosas que tengan marca para ver por qué están ahí.";
-    cuerpo.append(tabla, nota);
-    if (item.mensaje) cuerpo.append(parrafo(h, item.mensaje, "frase-final"));
+
+    const todasLasZonas = () => [...zonas, banco];
+    function guardar() {
+      h.memoria.guardar(item.dia, { z: zonas.map((z) => [...z.children].map((e) => Number(e.dataset.i))), b: [...banco.children].map((e) => Number(e.dataset.i)) });
+    }
+    function actualizarFin(celebrar) {
+      const completo = els.length > 0 && !banco.children.length;
+      const algo = zonas.some((z) => z.children.length);
+      final.hidden = !(completo && item.mensaje);
+      reiniciar.hidden = !algo;
+      banco.hidden = completo;                    // el banco vacío sobra
+      ayuda.hidden = completo;
+      if (completo && celebrar) h.celebrar(70);
+    }
+    // Dónde insertar dentro de una zona según el puntero
+    function antesDe(zona, el, x, y) {
+      return [...zona.children].find((c) => {
+        if (c === el) return false;
+        const r = c.getBoundingClientRect();
+        return y < r.top || (y <= r.bottom && x < r.left + r.width / 2);
+      }) || null;
+    }
+    function colocar(el, zona, x, y) {
+      const ref = x === undefined ? null : antesDe(zona, el, x, y);
+      zona.insertBefore(el, ref);
+      guardar();
+      actualizarFin(true);
+    }
+    function zonaEn(el, x, y) {
+      const previo = el.style.pointerEvents;
+      el.style.pointerEvents = "none";
+      const bajo = document.elementFromPoint(x, y);
+      el.style.pointerEvents = previo;
+      const z = bajo && bajo.closest(".tier__cosas, .tier__banco, .tier__fila");
+      if (!z || !tabla.parentNode.contains(z)) return null;
+      return z.classList.contains("tier__fila") ? z.querySelector(".tier__cosas") : z;
+    }
+    function elegir(el) {
+      els.forEach((e) => e.classList.toggle("elegida", e === el && seleccion !== el));
+      seleccion = seleccion === el ? null : el;
+    }
+
+    els.forEach((el) => {
+      el.addEventListener("pointerdown", (e) => {
+        if (e.button > 0) return;
+        const x0 = e.clientX, y0 = e.clientY;
+        let moviendo = false, encima = null;
+        el.setPointerCapture(e.pointerId);
+        const mover = (ev) => {
+          if (!moviendo && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
+          if (!moviendo) { moviendo = true; el.classList.add("arrastrando"); }
+          el.style.translate = `${ev.clientX - x0}px ${ev.clientY - y0}px`;
+          const z = zonaEn(el, ev.clientX, ev.clientY);
+          if (z !== encima) { if (encima) encima.classList.remove("encima"); encima = z; if (z) z.classList.add("encima"); }
+        };
+        const fin = (ev) => {
+          el.removeEventListener("pointermove", mover);
+          el.removeEventListener("pointerup", fin);
+          el.removeEventListener("pointercancel", fin);
+          if (el.hasPointerCapture(ev.pointerId)) el.releasePointerCapture(ev.pointerId);
+          if (encima) encima.classList.remove("encima");
+          if (!moviendo) { if (ev.type === "pointerup") elegir(el); return; }
+          const destino = ev.type === "pointerup" ? zonaEn(el, ev.clientX, ev.clientY) : null;
+          el.classList.remove("arrastrando");
+          el.style.translate = "";
+          if (destino) { seleccion = null; els.forEach((x) => x.classList.remove("elegida")); colocar(el, destino, ev.clientX, ev.clientY); }
+        };
+        el.addEventListener("pointermove", mover);
+        el.addEventListener("pointerup", fin);
+        el.addEventListener("pointercancel", fin);
+      });
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(el); } });
+    });
+
+    // Tocar una zona con una cosa elegida la coloca ahí (alternativa a arrastrar)
+    todasLasZonas().forEach((z) => {
+      const poner = () => {
+        if (!seleccion) return;
+        const el = seleccion;
+        seleccion = null;
+        els.forEach((x) => x.classList.remove("elegida"));
+        colocar(el, z);
+      };
+      z.addEventListener("click", (e) => { if (e.target === z) poner(); });
+      z.addEventListener("keydown", (e) => { if (e.target === z && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); poner(); } });
+    });
+    tabla.querySelectorAll(".tier__letra").forEach((l, i) => l.addEventListener("click", () => {
+      if (!seleccion) return;
+      const el = seleccion;
+      seleccion = null;
+      els.forEach((x) => x.classList.remove("elegida"));
+      colocar(el, zonas[i]);
+    }));
+
+    // Estado guardado (solo si es coherente con las cosas actuales)
+    const g = h.memoria.dato(item.dia);
+    const usados = new Set();
+    const valido = g && Array.isArray(g.z) && g.z.length === zonas.length && Array.isArray(g.b)
+      && [...g.z.flat(), ...g.b].every((n) => Number.isInteger(n) && n >= 0 && n < els.length && !usados.has(n) && usados.add(n))
+      && usados.size === els.length;
+    if (valido) {
+      g.z.forEach((ids, k) => ids.forEach((n) => zonas[k].append(els[n])));
+      g.b.forEach((n) => banco.append(els[n]));
+    } else {
+      els.forEach((el) => banco.append(el));
+    }
+    actualizarFin(false);
+    cuerpo.append(ayuda, tabla, banco, final, centrado(h, reiniciar));
   };
 
-  /* ---------- Reto: ¿dónde se tomó la foto? (día 12) ---------- */
+  /* ---------- Reto: ¿dónde se tomó la foto? (día 12) ----------
+     Una o varias fotos. Cada una: { recorte, original, alt, opciones, correcta, mensaje, pregunta }.
+     "recorte" es opcional: sin él, se ve la foto directamente. */
   X.dondefoto = (cuerpo, item, h) => {
-    const opciones = (item.opciones || []).slice(0, 4);
-    const correcta = Number.isInteger(item.correcta) ? item.correcta : null;
+    const rondas = (Array.isArray(item.fotos) && item.fotos.length ? item.fotos : [item]).map((r) => ({
+      pregunta: r.pregunta || item.pregunta || "¿Dónde nos hicimos esta foto?",
+      original: r.original, recorte: r.recorte, alt: r.alt,
+      opciones: (r.opciones || []).slice(0, 4),
+      correcta: Number.isInteger(r.correcta) ? r.correcta : null,
+      mensaje: r.mensaje || ""
+    }));
+    const total = rondas.length;
     const guardado = h.memoria.dato(item.dia);
-    let elegida = guardado && Number.isInteger(guardado.elegida) && guardado.elegida < opciones.length ? guardado.elegida : null;
+    const previas = guardado && Array.isArray(guardado.elegidas) ? guardado.elegidas
+      : guardado && Number.isInteger(guardado.elegida) ? [guardado.elegida] : [];
+    const elegidas = rondas.map((r, i) => (Number.isInteger(previas[i]) && previas[i] < r.opciones.length ? previas[i] : null));
+    const primeraSinResponder = elegidas.findIndex((e) => e === null);
+    let vista = primeraSinResponder === -1 ? (total > 1 ? total : 0) : primeraSinResponder;
+    const zona = h.crear("div", "rondas");
+    cuerpo.append(zona);
 
-    const escena = h.crear("figure", "escena");
-    const original = medio(h, "img", item.original, item.alt || "La foto original");
-    original.classList.add("escena__original");
-    const recorte = medio(h, "img", item.recorte, "Silueta de la foto");
-    recorte.classList.add("escena__recorte");
-    original.addEventListener("load", () => {
-      if (original.naturalWidth) escena.style.aspectRatio = `${original.naturalWidth} / ${original.naturalHeight}`;
-    });
-    escena.append(original, recorte);
-
-    const titulo = h.crear("h3", "", item.pregunta || "¿Dónde nos hicimos esta foto?");
-    const caja = h.crear("div", "test__opciones");
-    const veredicto = parrafo(h, "", "test__veredicto");
-    veredicto.setAttribute("role", "status");
-    const recuerdo = parrafo(h, item.mensaje || "", "frase-final");
-    recuerdo.hidden = true;
-
-    function marcar() {
-      [...caja.children].forEach((o, k) => {
-        o.disabled = true;
-        if (correcta !== null && k === correcta) o.classList.add("correcta");
+    function ir(n, celebrar) { vista = n; pintar(); if (celebrar) h.celebrar(80); }
+    function puntos() {
+      const nav = h.crear("div", "rondas__puntos");
+      rondas.forEach((_, i) => {
+        const habilitado = elegidas[i] !== null || i === (primeraSinResponder === -1 ? i : elegidas.findIndex((e) => e === null));
+        const b = h.boton("", "rondas__punto" + (i === vista ? " actual" : "") + (elegidas[i] !== null ? " hecha" : ""), () => ir(i));
+        b.setAttribute("aria-label", `Foto ${i + 1} de ${total}`);
+        b.disabled = !habilitado;
+        nav.append(b);
       });
-      const b = caja.children[elegida];
-      b.classList.add(correcta === null ? "elegida" : elegida === correcta ? "correcta" : "fallo");
-      veredicto.textContent = correcta === null ? "Apuntado ♥" : elegida === correcta ? "¡Correcto! ♥" : "Casi. La respuesta buena está en verde.";
-      recuerdo.hidden = !item.mensaje;
+      return nav;
     }
-    opciones.forEach((texto, n) => {
-      const b = h.boton(String(texto), "opcion", () => {
-        if (elegida !== null) return;
-        elegida = n;
-        h.memoria.guardar(item.dia, { elegida });
-        escena.classList.add("revelada"); // transición: la silueta se funde y se abre la foto original
-        marcar();
-        if (correcta !== null && n === correcta) h.celebrar(60);
+    function resumen() {
+      const conAcierto = rondas.filter((r) => r.correcta !== null);
+      const aciertos = conAcierto.filter((r, _i) => elegidas[rondas.indexOf(r)] === r.correcta).length;
+      const caja = h.crear("div", "centrado");
+      caja.append(parrafo(h, conAcierto.length ? `Has acertado ${aciertos} de ${conAcierto.length} ♥` : `Ya has visto las ${total} fotos ♥`, "test__veredicto"));
+      if (item.mensaje) caja.append(parrafo(h, item.mensaje, "frase-final"));
+      return caja;
+    }
+    function ronda(i) {
+      const r = rondas[i];
+      let elegida = elegidas[i];
+      const frag = h.crear("div", "ronda");
+      const escena = h.crear("figure", "escena");
+      const original = medio(h, "img", r.original, r.alt || "La foto original");
+      original.classList.add("escena__original");
+      original.addEventListener("load", () => {
+        if (original.naturalWidth) escena.style.aspectRatio = `${original.naturalWidth} / ${original.naturalHeight}`;
       });
-      caja.append(b);
-    });
-    if (elegida !== null) { escena.classList.add("revelada", "escena--ya"); marcar(); }
-    cuerpo.append(escena, titulo, caja, veredicto, recuerdo);
+      escena.append(original);
+      if (r.recorte) {
+        const recorte = medio(h, "img", r.recorte, "Silueta de la foto");
+        recorte.classList.add("escena__recorte");
+        escena.append(recorte);
+      } else escena.classList.add("revelada", "escena--ya", "escena--sin-recorte");
+
+      const titulo = h.crear("h3", "", r.pregunta);
+      const caja = h.crear("div", "test__opciones");
+      const veredicto = parrafo(h, "", "test__veredicto");
+      veredicto.setAttribute("role", "status");
+      const recuerdo = parrafo(h, r.mensaje, "frase-final");
+      recuerdo.hidden = true;
+      const siguiente = h.boton(i + 1 < total ? "Siguiente foto" : "Ver resultado", "btn btn--grande", () => ir(i + 1 < total ? i + 1 : total, i + 1 >= total));
+      siguiente.hidden = true;
+
+      function marcar() {
+        [...caja.children].forEach((o, k) => {
+          o.disabled = true;
+          if (r.correcta !== null && k === r.correcta) o.classList.add("correcta");
+        });
+        caja.children[elegida].classList.add(r.correcta === null ? "elegida" : elegida === r.correcta ? "correcta" : "fallo");
+        veredicto.textContent = r.correcta === null ? "Apuntado ♥" : elegida === r.correcta ? "¡Correcto! ♥" : "Casi. La respuesta buena está en verde.";
+        recuerdo.hidden = !r.mensaje;
+        siguiente.hidden = total < 2;
+      }
+      r.opciones.forEach((texto, n) => {
+        caja.append(h.boton(String(texto), "opcion", () => {
+          if (elegida !== null) return;
+          elegida = n;
+          elegidas[i] = n;
+          h.memoria.guardar(item.dia, { elegidas });
+          escena.classList.add("revelada"); // la silueta se funde y se abre la foto original
+          marcar();
+          if (r.correcta !== null && n === r.correcta) h.celebrar(60);
+          // el punto de esta foto y el siguiente quedan disponibles
+          const nav = zona.querySelector(".rondas__puntos");
+          if (nav) nav.replaceWith(puntos());
+        }));
+      });
+      if (elegida !== null) { escena.classList.add("revelada", "escena--ya"); marcar(); }
+      frag.append(escena, titulo, caja, veredicto, recuerdo, centrado(h, siguiente));
+      return frag;
+    }
+    function pintar() {
+      zona.replaceChildren();
+      if (total > 1) zona.append(puntos());
+      if (vista >= total) { zona.append(resumen()); return; }
+      if (total > 1) zona.append(parrafo(h, `Foto ${vista + 1} de ${total}`, "ayuda"));
+      zona.append(ronda(vista));
+    }
+    pintar();
   };
 
   /* ---------- 3. Lista: se descubre una a una ---------- */

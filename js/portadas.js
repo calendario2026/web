@@ -87,13 +87,11 @@
       <rect class="m1" x="40" y="80" width="120" height="68" rx="8" fill="#b9bfcc"/><path class="m1" d="M52 140L92 88M80 142L126 86M116 142L150 100" stroke="#e5e8ef" stroke-width="7"/></g>
       <g class="m2"><circle cx="146" cy="172" r="27" fill="#e0a830"/><circle cx="146" cy="172" r="20" fill="#f7d36b"/>${estrella(146, 172, 1.3, "#b9821c")}</g>` },
 
-    /* Tier list: filas de colores */
-    tier: { fondo: ["#4f8a63", "#143524"], arte: `${sombra(206, 74)}
-      ${[["S", "#ff7f7f", 3], ["A", "#ffbf7f", 5], ["B", "#ffdf7f", 2], ["C", "#bfff7f", 4], ["D", "#7fbfff", 1]].map(([l, c, n], i) => `<g class="fila f${i + 1}">
-        <rect x="26" y="${46 + i * 30}" width="148" height="26" rx="3" fill="#20242d"/>
-        <rect x="26" y="${46 + i * 30}" width="28" height="26" rx="3" fill="${c}"/>${T(40, 65 + i * 30, l, 17, "#1b1b1b")}
-        ${rep(n, k => `<rect x="${60 + k * 22}" y="${51 + i * 30}" width="17" height="16" rx="3" fill="${["#8d96a8", "#a8b0c0", "#6f788c"][k % 3]}"/>`)}</g>`).join("")}
-      ${estrella(172, 30, 1.2, "#ffe39a", "gira")}${estrella(30, 28, .8, "#ffe39a", "gira")}` },
+    /* Tier list: barras tranquilas, sin letras ni colores (no se sabe qué es) */
+    tier: { fondo: ["#3a4a5c", "#161f2a"], arte: `${sombra(206, 66)}
+      ${[[132, "#6f8499"], [104, "#7f94a8"], [84, "#8fa3b4"], [58, "#a2b3c2"]].map(([w, c], i) => `<g class="fila f${i + 1}">
+        <rect x="${100 - w / 2}" y="${66 + i * 30}" width="${w}" height="16" rx="8" fill="${c}"/></g>`).join("")}
+      <circle class="gira" cx="100" cy="42" r="3.5" fill="#e8d9b0" opacity=".85"/>` },
 
     /* Trozo de pizza */
     pizza: { fondo: ["#3f7a52", "#143524"], arte: `
@@ -121,14 +119,12 @@
       <circle class="fx brillo" cx="100" cy="152" r="34" fill="#fff6c9" opacity=".7"/>
       ${rep(4, i => `<circle cx="${[66, 134, 66, 134][i]}" cy="${[128, 128, 180, 180][i]}" r="3.5" fill="#9d7318"/>`)}` },
 
-    /* Foto en silueta con chincheta de ubicación */
-    chincheta: { fondo: ["#c4572b", "#4a1608"], arte: `${sombra(214, 70)}
-      <rect x="24" y="104" width="152" height="108" rx="6" fill="#fffaf0"/>
-      <rect x="32" y="112" width="136" height="80" fill="#0b0b10"/>
-      <g fill="#33333f"><circle cx="84" cy="140" r="11"/><path d="M62 192Q64 156 84 156Q104 156 106 192Z"/><circle cx="120" cy="143" r="10"/><path d="M100 192Q102 160 120 160Q138 160 140 192Z"/></g>
-      ${T(100, 205, "¿dónde?", 10, "#8b6f4e")}
-      <g class="pin"><path d="M100 104C100 104 74 80 74 58A26 26 0 0 1 126 58C126 80 100 104 100 104Z" fill="#e0382f" stroke="#fff3d4" stroke-width="3"/><circle cx="100" cy="58" r="10" fill="#fff3d4"/></g>
-      ${estrella(172, 40, 1, "#ffe39a", "gira")}${estrella(28, 70, .8, "#ffe39a", "gira")}` },
+    /* Círculos concéntricos y un punto: discreto, no dice qué hay dentro */
+    chincheta: { fondo: ["#6a4b3d", "#2a1b15"], arte: `${sombra(214, 52)}
+      <circle cx="100" cy="116" r="66" fill="none" stroke="#e8d9c4" stroke-width="2" opacity=".28"/>
+      <circle cx="100" cy="116" r="44" fill="none" stroke="#e8d9c4" stroke-width="2.5" opacity=".5"/>
+      <circle cx="100" cy="116" r="22" fill="none" stroke="#e8d9c4" stroke-width="3" opacity=".8"/>
+      <circle class="pin" cx="100" cy="116" r="8" fill="#f1e4cc"/>` },
 
     /* Hamburguesa */
     cena: { fondo: ["#a8432a", "#3d1209"], arte: `
