@@ -87,11 +87,13 @@
       <rect class="m1" x="40" y="80" width="120" height="68" rx="8" fill="#b9bfcc"/><path class="m1" d="M52 140L92 88M80 142L126 86M116 142L150 100" stroke="#e5e8ef" stroke-width="7"/></g>
       <g class="m2"><circle cx="146" cy="172" r="27" fill="#e0a830"/><circle cx="146" cy="172" r="20" fill="#f7d36b"/>${estrella(146, 172, 1.3, "#b9821c")}</g>` },
 
-    /* Tier list: barras tranquilas, sin letras ni colores (no se sabe qué es) */
-    tier: { fondo: ["#3a4a5c", "#161f2a"], arte: `${sombra(206, 66)}
-      ${[[132, "#6f8499"], [104, "#7f94a8"], [84, "#8fa3b4"], [58, "#a2b3c2"]].map(([w, c], i) => `<g class="fila f${i + 1}">
-        <rect x="${100 - w / 2}" y="${66 + i * 30}" width="${w}" height="16" rx="8" fill="${c}"/></g>`).join("")}
-      <circle class="gira" cx="100" cy="42" r="3.5" fill="#e8d9b0" opacity=".85"/>` },
+    /* Tier list: las letras S A B C D desperdigadas, con sus colores */
+    tier: { fondo: ["#3a3f52", "#14161f"], arte: `
+      ${[["S", 72, 78, -16, 76, "#ff7f7f"], ["A", 144, 66, 14, 62, "#ffbf7f"], ["B", 108, 134, -7, 68, "#ffdf7f"],
+         ["C", 48, 178, 18, 60, "#bfff7f"], ["D", 150, 190, -19, 64, "#7fbfff"]].map(([l, x, y, g, t, c], i) =>
+        `<g transform="translate(${x} ${y}) rotate(${g})"><g class="suelta s${i}">${T(3, t * .36 + 4, l, t, "#000", 'opacity=".35"')}${T(0, t * .36, l, t, c, 'stroke="#fffaf0" stroke-width="4" stroke-linejoin="round" paint-order="stroke"')}</g></g>`).join("")}
+      ${[[30, 108, "#7fbfff"], [172, 122, "#ff7f7f"], [92, 208, "#ffbf7f"], [108, 32, "#bfff7f"], [66, 132, "#ffdf7f"]].map(([x, y, c], i) =>
+        `<rect x="${x}" y="${y}" width="10" height="10" rx="2" fill="${c}" transform="rotate(${i * 23} ${x + 5} ${y + 5})"/>`).join("")}` },
 
     /* Trozo de pizza */
     pizza: { fondo: ["#3f7a52", "#143524"], arte: `
@@ -119,12 +121,28 @@
       <circle class="fx brillo" cx="100" cy="152" r="34" fill="#fff6c9" opacity=".7"/>
       ${rep(4, i => `<circle cx="${[66, 134, 66, 134][i]}" cy="${[128, 128, 180, 180][i]}" r="3.5" fill="#9d7318"/>`)}` },
 
-    /* Círculos concéntricos y un punto: discreto, no dice qué hay dentro */
-    chincheta: { fondo: ["#6a4b3d", "#2a1b15"], arte: `${sombra(214, 52)}
-      <circle cx="100" cy="116" r="66" fill="none" stroke="#e8d9c4" stroke-width="2" opacity=".28"/>
-      <circle cx="100" cy="116" r="44" fill="none" stroke="#e8d9c4" stroke-width="2.5" opacity=".5"/>
-      <circle cx="100" cy="116" r="22" fill="none" stroke="#e8d9c4" stroke-width="3" opacity=".8"/>
-      <circle class="pin" cx="100" cy="116" r="8" fill="#f1e4cc"/>` },
+    /* Detective con gabardina, gorra y lupa */
+    chincheta: { fondo: ["#6a4b3d", "#1d120e"], arte: `
+      <circle class="halo" cx="100" cy="112" r="80" fill="#ffd27a" opacity=".13"/>
+      <path d="M26 240Q30 170 72 158H128Q170 170 174 240Z" fill="#b98f58"/>
+      <path d="M78 156L100 182L122 156V148H78Z" fill="#fffaf0"/><path d="M96 170H104L108 214L100 224L92 214Z" fill="#8e2433"/>
+      <ellipse cx="100" cy="116" rx="36" ry="44" fill="#f0c7a0"/>
+      <path d="M64 92H136V112Q100 100 64 112Z" fill="#000" opacity=".18"/>
+      <path d="M80 109q7-5 14 0M106 109q7-5 14 0" fill="none" stroke="#3a2418" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="87" cy="115" r="3.5" fill="#231c1a"/><circle cx="113" cy="115" r="3.5" fill="#231c1a"/>
+      <path d="M100 116L96 132H103" fill="none" stroke="#c9956c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M82 142Q92 134 100 141Q108 134 118 142Q108 148 100 144Q92 148 82 142Z" fill="#4a2c1a"/>
+      <path d="M60 93Q60 44 100 44T140 93Z" fill="#8a6a43"/><path d="M62 78H138L140 90H60Z" fill="#4a3320"/>
+      <path d="M46 94Q100 74 154 94Q150 104 136 101Q100 90 64 101Q50 104 46 94Z" fill="#6f5232"/>
+      <path d="M72 158L100 188L80 202L56 172ZM128 158L100 188L120 202L144 172Z" fill="#d3ab72"/>
+      <g class="m1">
+        <path d="M156 188L178 220" stroke="#3d2414" stroke-width="14" stroke-linecap="round"/>
+        <circle cx="140" cy="165" r="27" fill="#bfe3ee" opacity=".35"/>
+        <g class="ojo"><circle cx="140" cy="165" r="24" fill="#f0c7a0"/><ellipse cx="140" cy="165" rx="17" ry="12" fill="#fff"/><circle cx="140" cy="165" r="8" fill="#5a3a24"/><circle cx="140" cy="165" r="4" fill="#111"/><circle cx="137" cy="162" r="2.5" fill="#fff"/></g>
+        <circle cx="140" cy="165" r="27" fill="none" stroke="#e0a830" stroke-width="7"/>
+        <path d="M123 156q4-11 16-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      ${T(164, 74, "?", 44, "#ffe39a", 'class="duda"')}${T(34, 140, "?", 28, "#ffe39a", 'class="duda d2" opacity=".8"')}` },
 
     /* Hamburguesa */
     cena: { fondo: ["#a8432a", "#3d1209"], arte: `

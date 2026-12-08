@@ -155,6 +155,7 @@
     function colocar(el, zona, x, y) {
       const ref = x === undefined ? null : antesDe(zona, el, x, y);
       zona.insertBefore(el, ref);
+      el.scrollIntoView({ block: "nearest", inline: "nearest" });
       guardar();
       actualizarFin(true);
     }
@@ -176,12 +177,32 @@
       el.addEventListener("pointerdown", (e) => {
         if (e.button > 0) return;
         const x0 = e.clientX, y0 = e.clientY;
-        let moviendo = false, encima = null;
+        const tira = el.parentElement, scroll0 = tira.scrollLeft;
+        let modo = null, encima = null, copia = null;   // modo: "arrastrar" o "deslizar"
         el.setPointerCapture(e.pointerId);
+        // La copia flota bajo el dedo o el ratón (fuera de la tabla, para que nada la recorte)
+        const seguir = (ev) => {
+          copia.style.left = `${ev.clientX}px`;
+          copia.style.top = `${ev.clientY}px`;
+        };
         const mover = (ev) => {
-          if (!moviendo && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 8) return;
-          if (!moviendo) { moviendo = true; el.classList.add("arrastrando"); }
-          el.style.translate = `${ev.clientX - x0}px ${ev.clientY - y0}px`;
+          const dx = ev.clientX - x0, dy = ev.clientY - y0;
+          if (!modo) {
+            if (Math.hypot(dx, dy) < 8) return;
+            // con el dedo, un gesto de lado en una tira llena la desliza; el resto arrastra la foto
+            const llena = tira.scrollWidth > tira.clientWidth + 1;
+            modo = ev.pointerType === "touch" && llena && Math.abs(dx) > Math.abs(dy) * 1.5 ? "deslizar" : "arrastrar";
+            if (modo === "arrastrar") {
+              copia = el.cloneNode(true);
+              copia.classList.add("tier__fantasma");
+              copia.classList.remove("elegida");
+              copia.setAttribute("aria-hidden", "true");
+              el.closest("dialog").append(copia);
+              el.classList.add("arrastrando");
+            }
+          }
+          if (modo === "deslizar") { tira.scrollLeft = scroll0 - dx; return; }
+          seguir(ev);
           const z = zonaEn(el, ev.clientX, ev.clientY);
           if (z !== encima) { if (encima) encima.classList.remove("encima"); encima = z; if (z) z.classList.add("encima"); }
         };
@@ -191,16 +212,19 @@
           el.removeEventListener("pointercancel", fin);
           if (el.hasPointerCapture(ev.pointerId)) el.releasePointerCapture(ev.pointerId);
           if (encima) encima.classList.remove("encima");
-          if (!moviendo) { if (ev.type === "pointerup") elegir(el); return; }
-          const destino = ev.type === "pointerup" ? zonaEn(el, ev.clientX, ev.clientY) : null;
+          if (copia) copia.remove();
           el.classList.remove("arrastrando");
-          el.style.translate = "";
+          if (!modo) { if (ev.type === "pointerup") elegir(el); return; }
+          if (modo !== "arrastrar" || ev.type !== "pointerup") return;
+          const destino = zonaEn(el, ev.clientX, ev.clientY);
           if (destino) { seleccion = null; els.forEach((x) => x.classList.remove("elegida")); colocar(el, destino, ev.clientX, ev.clientY); }
         };
         el.addEventListener("pointermove", mover);
         el.addEventListener("pointerup", fin);
         el.addEventListener("pointercancel", fin);
       });
+      el.addEventListener("dragstart", (e) => e.preventDefault());
+      el.addEventListener("contextmenu", (e) => e.preventDefault());
       el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); elegir(el); } });
     });
 

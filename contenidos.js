@@ -118,8 +118,31 @@ window.SORPRESAS = [
      "cosas" es lo que ella tiene que colocar (puede ser texto, o { texto, foto } con una imagen cuadrada pequeña).
      "niveles" son las filas, de mejor (arriba) a peor. Por defecto: S, A, B, C, D (puedes cambiar "letra" y "color"). */
   { dia: 9, portada: "tier", tipo: "tierlist",
-    titulo: "[Tema de la tier list]",
-    cosas: ["[Cosa 1]", "[Cosa 2]", "[Cosa 3]", "[Cosa 4]", "[Cosa 5]", { texto: "[Cosa 6]", foto: "assets/fotos/tier-6.jpg" }, "[Cosa 7]", "[Cosa 8]"],
+    titulo: "TIER LIST DE TUS PERSONAJES",
+    cosas: [
+      { texto: "DANI", foto: "assets/fotos/nueve/dani.jpg" },
+      { texto: "ALEX", foto: "assets/fotos/nueve/alex.jpg" },
+      { texto: "LAURA", foto: "assets/fotos/nueve/laura.jpg" },
+      { texto: "HUGO", foto: "assets/fotos/nueve/hugo.jpg" },
+      { texto: "MATEO", foto: "assets/fotos/nueve/mateo.jpg" },
+      { texto: "RAQUEL", foto: "assets/fotos/nueve/raquel.jpg" },
+      { texto: "MANU", foto: "assets/fotos/nueve/manu.jpg" },
+      { texto: "SERGIO", foto: "assets/fotos/nueve/sergio.jpg" },
+      { texto: "VALERIA", foto: "assets/fotos/nueve/valeria.jpg" },
+      { texto: "PABLO", foto: "assets/fotos/nueve/pablo.jpg" },
+      { texto: "CRISTINA", foto: "assets/fotos/nueve/cristina.jpg" },
+      { texto: "LUCIA", foto: "assets/fotos/nueve/lucia.jpg" },
+      { texto: "MARTÍN", foto: "assets/fotos/nueve/martin.jpg" },
+      { texto: "NICO", foto: "assets/fotos/nueve/nico.jpg" },
+      { texto: "CARLA", foto: "assets/fotos/nueve/carla.jpg" },
+      { texto: "HELENA", foto: "assets/fotos/nueve/helena.jpg" },
+      { texto: "ADRIÁN", foto: "assets/fotos/nueve/adri.jpg" },
+      { texto: "ANDREA", foto: "assets/fotos/nueve/andrea.jpg" },
+      { texto: "FATIMA", foto: "assets/fotos/nueve/fatima.jpg" },
+      { texto: "RAÚL", foto: "assets/fotos/nueve/raul.png" },
+      { texto: "MOHAMED", foto: "assets/fotos/nueve/moha.jpg" }
+      
+    ],
     niveles: [
       { letra: "S" }, { letra: "A" }, { letra: "B" }, { letra: "C" }, { letra: "D" }
     ],

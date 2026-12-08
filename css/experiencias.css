@@ -249,3 +249,27 @@ details summary { cursor: pointer; padding: 8px; text-align: center; }
 .rondas__punto.hecha { background: #b5862a; }
 .rondas__punto.actual { box-shadow: 0 0 0 3px rgb(181 134 42 / .35); }
 .rondas__punto:disabled { opacity: .35; cursor: default; }
+/* Tier list con fotos: evita que el navegador arrastre la imagen por su cuenta */
+.tier__cosa img { pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+
+/* Tier list: tiras que se deslizan de lado */
+.tier__fila { min-width: 0; }
+.tier__cosas, .tier__banco { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; min-width: 0; }
+.tier__cosa { flex: 0 0 auto; touch-action: none; -webkit-touch-callout: none; }
+.tier__cosa--foto { max-width: none; }
+.tier__banco { position: sticky; bottom: 0; z-index: 4; }
+.tier__banco .tier__cosa img { width: clamp(80px, 23vw, 100px); height: clamp(80px, 23vw, 100px); }
+/* ya colocada: toma el tamaño de la fila */
+.tier__cosas { padding: 3px; gap: 3px; }
+.tier__cosas .tier__cosa--foto { padding: 0; }
+.tier__cosas .tier__cosa img { width: 60px; height: 60px; }
+/* mientras se arrastra: el hueco se atenúa y una copia sigue al dedo */
+.tier__cosa.arrastrando { opacity: .25; box-shadow: none; }
+.tier__cosa.tier__fantasma { position: fixed; z-index: 60; margin: 0; translate: -50% -60%; rotate: 5deg; pointer-events: none; outline: 3px solid #ffe39a; box-shadow: 0 14px 30px rgb(0 0 0 / .6); }
+.tier__fantasma img { width: 92px !important; height: 92px !important; }
+.tier__cosas.encima { outline: 3px dashed #ffe39a; outline-offset: -3px; }
+/* texto sobre la foto: abajo a la izquierda, blanco con borde negro */
+.tier__cosa--foto { position: relative; }
+.tier__cosa--foto span { position: absolute; left: 3px; right: 3px; bottom: 2px; text-align: left; font: 700 .72rem/1.1 var(--texto); color: #fff; overflow-wrap: anywhere; pointer-events: none;
+  text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 -1px 0 #000, 0 1px 0 #000, -1px 0 0 #000, 1px 0 0 #000; }
+.tier__cosas .tier__cosa--foto span { font-size: .62rem; }
