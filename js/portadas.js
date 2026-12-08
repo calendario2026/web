@@ -203,14 +203,11 @@
       ${estrella(46, 62, 1.1, "#ffe39a", "gira")}${estrella(156, 76, .8, "#ffe39a", "gira")}${estrella(150, 186, .7, "#ffe39a", "gira")}` },
 
     /* Galleta con pepitas de chocolate */
-    cupcake: { fondo: ["#d98a9a", "#8b3f62"], arte: `
-      <circle class="halo" cx="100" cy="120" r="78" fill="#fff1c9" opacity=".14"/>
-      ${sombra(196, 60)}
-      <g class="m1"><circle cx="100" cy="120" r="64" fill="#c98a45"/><circle cx="98" cy="117" r="57" fill="#e0a65c"/>
-        <path d="M58 98q10-30 40-38" fill="none" stroke="#f2c583" stroke-width="7" stroke-linecap="round"/>
-        ${[[84, 84, 20], [122, 90, -25], [68, 122, 40], [103, 118, 5], [134, 128, 30], [86, 150, -15], [118, 156, 50], [104, 72, -40]].map(([x, y, g]) => `<path d="M-10 3Q-9-9 2-9Q11-5 9 5Q0 11-10 3Z" fill="#5a2f1a" transform="translate(${x} ${y}) rotate(${g})"/>`).join("")}</g>
-      <g class="m2" fill="#e0a65c"><circle cx="162" cy="164" r="6"/><circle cx="174" cy="146" r="3.5"/><circle cx="148" cy="182" r="4"/><circle cx="178" cy="172" r="2.5"/></g>
-      ${estrella(36, 60, 1.1, "#fff1c9", "gira")}${estrella(166, 66, .8, "#fff1c9", "gira")}` },
+    cupcake: { fondo: ["#7b3fa8", "#241040"], arte: `
+      <circle class="halo" cx="100" cy="124" r="82" fill="#ff8fc7" opacity=".16"/>
+      <g class="m1"><path d="M100 194C58 164 30 138 30 103C30 78 48 62 69 62Q90 62 100 84Q110 62 131 62C152 62 170 78 170 103C170 138 142 164 100 194Z" fill="#ff6f9f"/>
+        <g fill="none" stroke="#fff6e6" stroke-width="8" stroke-linecap="round">
+          <path d="M52 103q12-12 24 0t24 0t24 0t24 0"/><path d="M58 126q10.500 12 21 0t21 0t21 0t21 0"/><path d="M73 149q9-11 18 0t18 0t18 0"/></g></g>` },
 
     /* Coche del tiempo retro (diseño propio) */
     tiempo: { fondo: ["#27206b", "#07061f"], arte: `
