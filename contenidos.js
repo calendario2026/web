@@ -137,20 +137,24 @@ window.SORPRESAS = [
     fragmento: "04", numero: 2,
     mensaje: "No lo pierdas de vista." },
 
-  /* 12 · RETO: ¿DÓNDE SE TOMÓ LA FOTO?
-     "recorte": vuestra imagen en PNG con fondo transparente o negro (se ve sobre negro).
+  /* 12 · RETO: ¿DÓNDE SE TOMÓ LA FOTO? Puedes poner las fotos que quieras: una por cada bloque de "fotos".
+     "recorte": vuestra imagen en PNG con fondo transparente o negro (se ve sobre negro). Es opcional: sin él se ve la foto directamente.
      "original": la foto completa. Al elegir una opción (acierte o no) el recorte se funde y aparece la original.
      Las dos imágenes deberían tener las mismas proporciones. "correcta" es el número de la opción buena (0 = la primera);
-     bórralo si no quieres que haya acierto o fallo. */
+     bórralo si no quieres que haya acierto o fallo. "mensaje" es un recuerdo opcional que sale tras responder.
+     Para añadir otra foto, copia un bloque { ... } entero (con su coma) dentro de "fotos". */
   { dia: 12, portada: "chincheta", tipo: "dondefoto",
     titulo: "Un reto",
-    pregunta: "¿Dónde nos hicimos esta foto?",
-    recorte: "assets/fotos/dia-12-recorte.png",
-    original: "assets/fotos/dia-12-original.jpg",
-    alt: "[Describe la foto original]",
-    opciones: ["[Lugar A]", "[Lugar B]", "[Lugar C]"],
-    correcta: 0,
-    mensaje: "" },   // recuerdo opcional que sale al final
+    pregunta: "¿Dónde nos hicimos esta foto?",   // vale para todas; cada foto puede tener la suya propia
+    fotos: [
+      { recorte: "assets/fotos/dia-12-1-recorte.png", original: "assets/fotos/dia-12-1.jpg",
+        alt: "[Describe la foto 1]", opciones: ["[Lugar A]", "[Lugar B]", "[Lugar C]"], correcta: 0, mensaje: "" },
+      { recorte: "assets/fotos/dia-12-2-recorte.png", original: "assets/fotos/dia-12-2.jpg",
+        alt: "[Describe la foto 2]", opciones: ["[Lugar A]", "[Lugar B]", "[Lugar C]"], correcta: 1, mensaje: "" },
+      { original: "assets/fotos/dia-12-3.jpg",
+        alt: "[Describe la foto 3]", opciones: ["[Lugar A]", "[Lugar B]", "[Lugar C]"], correcta: 2, mensaje: "" }
+    ],
+    mensaje: "" },   // frase final opcional, tras la última foto
 
   /* 13 · SEGUNDO RASCA Y GANA */
   { dia: 13, portada: "ruleta", tipo: "rasca",
