@@ -201,7 +201,7 @@ window.SORPRESAS = [
   /* 14 · VÍDEO (MP4). "poster" es una imagen previa opcional. */
   { dia: 14, portada: "claqueta", tipo: "video",
     titulo: "Un recuerdo de 2026",
-    src: "assets/videos/videodiacatorce.mp4",
+    src: "assets/videos/video14.mp4",
     poster: "" },
 
   /* 15 · TEST: CUÁNTO ME CONOCE */
@@ -280,38 +280,8 @@ window.SORPRESAS = [
       "assets/comic/comictres.jpg"
     ] },
 
-  /* 18 · INVITACIÓN AL CINE */
-  { dia: 18, portada: "palomitas", tipo: "invitacion", icono: "🎬",
-    titulo: "Te invito al cine",
-    lugar: "Cine Bowling Linares",
-    fecha: "Tú decides", hora: "Tú decides",
-    texto: "A la película que tú quieras" },
-
-  /* 19 · VALE PARA UNA TARDE DE REPOSTERÍA */
-  { dia: 19, portada: "cupcake", tipo: "vale", icono: "🧁",
-    titulo: "Vale por una tarde de repostería",
-    texto: "Una tarde de harina, dulces y risas.",
-    condiciones: "Tú eliges qué preparamos" },
-
-  /* 20 · MÁQUINA DEL TIEMPO
-     Las fotos se detectan solas: guárdalas como 01.jpg, 02.jpg, 03.jpg...
-     seguidas y sin saltos, dentro de cada carpeta. */
-  { dia: 20, portada: "tiempo", tipo: "maquina",
-    titulo: "La máquina del tiempo",
-    codigo: { dia: "26", mes: "04", anio: "36" },
-    carpetas: [
-      { nombre: "FOTOS BODA", ruta: "assets/futuro/boda" },
-      { nombre: "RECUERDOS",  ruta: "assets/futuro/recuerdos" }
-    ] },
-
-  /* 21 · TU VIDEOJUEGO. Pega la dirección completa (empieza por https://) */
-  { dia: 21, portada: "mando", tipo: "juego",
-    titulo: "HORA DE JUGAR",
-    url: "https://calendario2026.github.io/juego/JUGAR.html",
-    textoBoton: "Jugar ahora" },
-
-  /* 22 · TEST LIBRE (lo que se te ocurra) */
-  { dia: 22, portada: "pulsador", tipo: "test",
+  /* 18 · TEST LIBRE (lo que se te ocurra) */
+  { dia: 18, portada: "pulsador", tipo: "test",
     titulo: "VERDADERO O FALSO",
     preguntas: [
       { pregunta: "El primer regalo que te hice fué un oso de peluche y una carta", opciones: ["Verdadero", "Falso"], correcta: 1},
@@ -322,6 +292,36 @@ window.SORPRESAS = [
       { pregunta: "La tengo pequeñita", opciones: ["Verdadero", "Falso"], correcta: 1 }
     ],
     resultados: [ { desde: 0, texto: "No sabía que más poner jajajaja" } ] },
+
+  /* 19 · INVITACIÓN AL CINE */
+  { dia: 19, portada: "palomitas", tipo: "invitacion", icono: "🎬",
+    titulo: "Te invito al cine",
+    lugar: "Cine Bowling Linares",
+    fecha: "Tú decides", hora: "Tú decides",
+    texto: "A la película que tú quieras" },
+
+  /* 20 · VALE PARA UNA TARDE DE REPOSTERÍA */
+  { dia: 20, portada: "cupcake", tipo: "vale", icono: "🧁",
+    titulo: "Vale por una tarde de repostería",
+    texto: "Una tarde de harina, dulces y risas.",
+    condiciones: "Tú eliges qué preparamos" },
+
+  /* 21 · MÁQUINA DEL TIEMPO
+     Las fotos se detectan solas: guárdalas como 01.jpg, 02.jpg, 03.jpg...
+     seguidas y sin saltos, dentro de cada carpeta. */
+  { dia: 21, portada: "tiempo", tipo: "maquina",
+    titulo: "La máquina del tiempo",
+    codigo: { dia: "26", mes: "04", anio: "36" },
+    carpetas: [
+      { nombre: "FOTOS BODA", ruta: "assets/futuro/boda" },
+      { nombre: "RECUERDOS",  ruta: "assets/futuro/recuerdos" }
+    ] },
+
+  /* 22 · TU VIDEOJUEGO. Pega la dirección completa (empieza por https://) */
+  { dia: 22, portada: "mando", tipo: "juego",
+    titulo: "HORA DE JUGAR",
+    url: "https://calendario2026.github.io/juego/JUGAR.html",
+    textoBoton: "Jugar ahora" },
 
   /* 23 · PISTA SOBRE EL DÍA 24 */
   { dia: 23, portada: "llave", tipo: "fotolenta",
@@ -338,8 +338,8 @@ window.SORPRESAS = [
        { tipo: "video", src: "assets/videos/dia-24.mp4" }
        { tipo: "enlace", url: "https://...", textoBoton: "Abrir" }        */
   { dia: 24, portada: "misterio", tipo: "final",
-    titulo: "[Lo que había dentro de la caja]",
+    titulo: "RELAGO FINAL",
     bloques: [
-      { tipo: "texto", texto: "[Sorpresa de Nochebuena pendiente de decidir]" }
+      { tipo: "video", texto: "El verdadero regalo es mi presencia" }
     ] }
 ];
