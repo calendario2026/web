@@ -244,11 +244,17 @@ details summary { cursor: pointer; padding: 8px; text-align: center; }
 .escena .falta { position: relative; margin: 12px; color: #ddd; }
 @media (prefers-reduced-motion: reduce) { .escena__original, .escena__recorte { transition-duration: .4s; } }
 /* Día 12: varias fotos */
-.rondas__puntos { display: flex; justify-content: center; gap: 8px; margin: 0 0 8px; }
-.rondas__punto { width: 14px; height: 14px; padding: 0; background: transparent; border: 2px solid #b5862a; border-radius: 50%; cursor: pointer; }
-.rondas__punto.hecha { background: #b5862a; }
-.rondas__punto.actual { box-shadow: 0 0 0 3px rgb(181 134 42 / .35); }
+/* Fichas 1 · 2 · 3 · ♥ (44 x 44 px: fáciles de tocar en el móvil) */
+.rondas__puntos { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 16px; }
+.rondas__punto { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; font: 700 1.1rem var(--titulos); color: #8a6516; background: #fff; border: 3px solid #d9b25a; border-radius: 50%; cursor: pointer; transition: transform .2s, background .2s, box-shadow .2s; }
+.rondas__punto:hover:not(:disabled) { transform: translateY(-2px); }
+.rondas__punto.hecha { color: var(--tinta); background: var(--oro); border-color: #b5862a; }
+.rondas__punto.actual { transform: scale(1.12); box-shadow: 0 0 0 4px rgb(181 134 42 / .3); }
+.rondas__punto--fin { color: var(--rojo); border-color: var(--rojo); }
+.rondas__punto--fin.actual { color: #fff; background: var(--rojo); }
 .rondas__punto:disabled { opacity: .35; cursor: default; }
+.rondas .resultado__marca { animation: sellar .5s cubic-bezier(.3, 1.6, .5, 1); }
+@media (prefers-reduced-motion: reduce) { .rondas__punto { transition: none; } .rondas .resultado__marca { animation: none; } }
 /* Tier list con fotos: evita que el navegador arrastre la imagen por su cuenta */
 .tier__cosa img { pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
 

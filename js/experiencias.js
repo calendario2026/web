@@ -90,7 +90,7 @@
     const todas = [...(item.cosas || []), ...niveles.flatMap((n) => n.cosas || [])]
       .map((c) => (c && typeof c === "object" ? c : { texto: String(c) }));
     const tabla = h.crear("div", "tier");
-    const ayuda = parrafo(h, "Arrastra cada cosa a su nivel. Si te cuesta arrastrar, tócala y después toca el nivel.", "ayuda tier__nota");
+    const ayuda = parrafo(h);
     ayuda.setAttribute("role", "status");
     const banco = h.crear("div", "tier__banco");
     banco.tabIndex = 0;
@@ -285,24 +285,54 @@
     const zona = h.crear("div", "rondas");
     cuerpo.append(zona);
 
-    function ir(n, celebrar) { vista = n; pintar(); if (celebrar) h.celebrar(80); }
+    let celebrado = vista >= total;   // el confeti del resultado sale una sola vez
+    function ir(n) {
+      vista = Math.max(0, Math.min(total, n));
+      pintar();
+      if (vista >= total && !celebrado) { celebrado = true; h.celebrar(80); }
+      // si se había bajado en la pantalla, vuelve arriba para tener los botones a mano
+      if (zona.getBoundingClientRect().top < 0) zona.scrollIntoView({ block: "start" });
+      const foco = zona.querySelector(vista >= total ? ".resultado" : "h3");
+      if (foco) { foco.tabIndex = -1; foco.focus({ preventScroll: true }); }
+    }
+    const todasRespondidas = () => elegidas.every((e) => e !== null);
+    // Fichas 1 · 2 · 3 · ♥: muestran cómo vas y llevan a cualquier foto. El ♥ (resultado) se abre al responder todas.
     function puntos() {
       const nav = h.crear("div", "rondas__puntos");
       rondas.forEach((_, i) => {
-        const habilitado = elegidas[i] !== null || i === (primeraSinResponder === -1 ? i : elegidas.findIndex((e) => e === null));
-        const b = h.boton("", "rondas__punto" + (i === vista ? " actual" : "") + (elegidas[i] !== null ? " hecha" : ""), () => ir(i));
+        const b = h.boton(String(i + 1), "rondas__punto" + (i === vista ? " actual" : "") + (elegidas[i] !== null ? " hecha" : ""), () => ir(i));
         b.setAttribute("aria-label", `Foto ${i + 1} de ${total}`);
-        b.disabled = !habilitado;
+        if (i === vista) b.setAttribute("aria-current", "step");
         nav.append(b);
       });
+      const final = h.boton("♥", "rondas__punto rondas__punto--fin" + (vista >= total ? " actual" : ""), () => ir(total));
+      final.disabled = !todasRespondidas();
+      final.setAttribute("aria-label", "Resultado");
+      if (vista >= total) final.setAttribute("aria-current", "step");
+      nav.append(final);
       return nav;
     }
+    // «Volver a intentar»: borra las respuestas y vuelve a la primera foto
+    function reintentar() {
+      elegidas.fill(null);
+      h.memoria.guardar(item.dia, { elegidas });
+      celebrado = false;
+      ir(0);
+    }
+    // Resultado: redondel rojo con los aciertos y un mensaje según el porcentaje (item.resultados)
     function resumen() {
       const conAcierto = rondas.filter((r) => r.correcta !== null);
-      const aciertos = conAcierto.filter((r, _i) => elegidas[rondas.indexOf(r)] === r.correcta).length;
-      const caja = h.crear("div", "centrado");
-      caja.append(parrafo(h, conAcierto.length ? `Has acertado ${aciertos} de ${conAcierto.length} ♥` : `Ya has visto las ${total} fotos ♥`, "test__veredicto"));
+      const aciertos = conAcierto.filter((r) => elegidas[rondas.indexOf(r)] === r.correcta).length;
+      const porcentaje = conAcierto.length ? Math.round((aciertos / conAcierto.length) * 100) : 100;
+      const premio = conAcierto.length
+        ? [...(item.resultados || [])].sort((a, b) => b.desde - a.desde).find((r) => porcentaje >= r.desde)
+        : null;
+      const caja = h.crear("div", "resultado");
+      caja.append(h.crear("div", "resultado__marca", conAcierto.length ? `${aciertos}/${conAcierto.length}` : "♥"));
+      if (!conAcierto.length) caja.append(parrafo(h, `Ya has visto las ${total} fotos ♥`, "test__veredicto"));
+      if (premio) caja.append(parrafo(h, premio.texto, "frase-final"));
       if (item.mensaje) caja.append(parrafo(h, item.mensaje, "frase-final"));
+      caja.append(centrado(h, h.boton("Volver a intentar", "btn btn--grande", reintentar)));
       return caja;
     }
     function ronda(i) {
@@ -328,7 +358,7 @@
       veredicto.setAttribute("role", "status");
       const recuerdo = parrafo(h, r.mensaje, "frase-final");
       recuerdo.hidden = true;
-      const siguiente = h.boton(i + 1 < total ? "Siguiente foto" : "Ver resultado", "btn btn--grande", () => ir(i + 1 < total ? i + 1 : total, i + 1 >= total));
+      const siguiente = h.boton(i + 1 < total ? "Siguiente foto" : "Ver resultado", "btn btn--grande", () => ir(i + 1));
       siguiente.hidden = true;
 
       function marcar() {
@@ -350,7 +380,7 @@
           escena.classList.add("revelada"); // la silueta se funde y se abre la foto original
           marcar();
           if (r.correcta !== null && n === r.correcta) h.celebrar(60);
-          // el punto de esta foto y el siguiente quedan disponibles
+          // se actualizan las fichas (el ♥ se activa al responder la última)
           const nav = zona.querySelector(".rondas__puntos");
           if (nav) nav.replaceWith(puntos());
         }));
@@ -363,7 +393,6 @@
       zona.replaceChildren();
       if (total > 1) zona.append(puntos());
       if (vista >= total) { zona.append(resumen()); return; }
-      if (total > 1) zona.append(parrafo(h, `Foto ${vista + 1} de ${total}`, "ayuda"));
       zona.append(ronda(vista));
     }
     pintar();
@@ -1194,7 +1223,7 @@
   /* ---------- 21. Videojuego ---------- */
   X.juego = (cuerpo, item, h) => {
     const caja = h.crear("div", "arcade");
-    caja.append(h.crear("div", "arcade__texto", "PLAYER 1: TÚ"), parrafo(h, item.texto), enlace(h, item.url, item.textoBoton));
+    caja.append(h.crear("div", "arcade__texto", "PLAYER 1: MCRUZROD06"), parrafo(h, item.texto), enlace(h, item.url, item.textoBoton));
     cuerpo.append(caja);
   };
 
