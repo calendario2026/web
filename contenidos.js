@@ -140,7 +140,8 @@ window.SORPRESAS = [
       { texto: "ANDREA", foto: "assets/fotos/nueve/andrea.jpg" },
       { texto: "FATIMA", foto: "assets/fotos/nueve/fatima.jpg" },
       { texto: "RAÚL", foto: "assets/fotos/nueve/raul.png" },
-      { texto: "MOHAMED", foto: "assets/fotos/nueve/moha.jpg" }
+      { texto: "MOHAMED", foto: "assets/fotos/nueve/moha.jpg" },
+      { texto: "MIGUEL", foto: "assets/fotos/nueve/miguel.jpg" }
       
     ],
     niveles: [
@@ -156,7 +157,7 @@ window.SORPRESAS = [
 
   /* 11 · SEGUNDO FRAGMENTO */
   { dia: 11, portada: "candado", tipo: "codigo",
-    titulo: "Otra pieza del misterio",
+    titulo: "Otro trozo del código",
     fragmento: "04", numero: 2,
     mensaje: "No lo pierdas de vista." },
 
@@ -167,15 +168,23 @@ window.SORPRESAS = [
      bórralo si no quieres que haya acierto o fallo. "mensaje" es un recuerdo opcional que sale tras responder.
      Para añadir otra foto, copia un bloque { ... } entero (con su coma) dentro de "fotos". */
   { dia: 12, portada: "chincheta", tipo: "dondefoto",
-    titulo: "Un reto",
+    titulo: "AYUDA AL DETECTIVE",
     pregunta: "¿Dónde nos hicimos esta foto?",   // vale para todas; cada foto puede tener la suya propia
     fotos: [
-      { recorte: "assets/fotos/dia-12-1-recorte.png", original: "assets/fotos/dia-12-1.jpg",
-        alt: "[Describe la foto 1]", opciones: ["[Lugar A]", "[Lugar B]", "[Lugar C]"], correcta: 0, mensaje: "" },
-      { recorte: "assets/fotos/dia-12-2-recorte.png", original: "assets/fotos/dia-12-2.jpg",
-        alt: "[Describe la foto 2]", opciones: ["[Lugar A]", "[Lugar B]", "[Lugar C]"], correcta: 1, mensaje: "" },
-      { original: "assets/fotos/dia-12-3.jpg",
-        alt: "[Describe la foto 3]", opciones: ["[Lugar A]", "[Lugar B]", "[Lugar C]"], correcta: 2, mensaje: "" }
+      { recorte: "assets/fotos/doce/ALBACARA.png", original: "assets/fotos/doce/ALBACARA.JPEG", opciones: ["Plaza del Ayuntamiento, Linares", "Terraza Albacara, Baeza", "C/ Pedro Antonio de Alarcón, Granada"], correcta: 1, mensaje: "" },
+      { recorte: "assets/fotos/doce/ALHAMBRA.png", original: "assets/fotos/doce/ALHAMBRA.JPEG", opciones: ["BIOPARC, Valencia", "Paseo de Linarejos, Linares", "Alhambra, Granada"], correcta: 2, mensaje: "" },
+      { recorte: "assets/fotos/doce/BAEZA.png", original: "assets/fotos/doce/BAEZA.JPEG", opciones: ["C/ Camelia, Linares", "P.º las Murallas, Baeza", "Plaza de Toros, Granada"], correcta: 1, mensaje: "" },
+      { recorte: "assets/fotos/doce/BK.png", original: "assets/fotos/doce/BK.JPEG", opciones: ["Piso con ambiente hetero-gay, Torremolinos", "Casa de Marta, Baeza", "Burger King, Linares"], correcta: 2, mensaje: "¿Por qué estábamos tan felices en un burger? jajajajaja" },
+      { recorte: "assets/fotos/doce/GRANADA.png", original: "assets/fotos/doce/GRANADA.JPEG", opciones: ["Bus Urbano ALSA, Granada", "Parque Deportivo La Garza, Linares", "Casa de Marta, Baeza"], correcta: 0, mensaje: "" },
+      { recorte: "assets/fotos/doce/LINARES.png", original: "assets/fotos/doce/LINARES.JPEG", opciones: ["P.º las Murallas, Baeza", "Plaza de San Francisco, Linares", "Jardines del Triunfo, Granada"], correcta: 1, mensaje: "" },
+      { recorte: "assets/fotos/doce/TITANIC.png", original: "assets/fotos/doce/TITANIC.JPEG", opciones: ["El Albaicín, Granada", "Playa Rincón del Sol, Torremolinos", "Parque del Titanic, Baeza"], correcta: 2, mensaje: "" },
+      { recorte: "assets/fotos/doce/TORREMOLINOS.png", original: "assets/fotos/doce/TORREMOLINOS.JPEG", opciones: ["Heladería Los Valencianos, Linares", "Heladería y Panadería Méndez, Baeza", "Heladería San Miguel, Torremolinos"], correcta: 2, mensaje: "" },
+    ],
+    resultados: [
+      { desde: 0,   texto: "Madre de Dios ni una... qué barbaridad." },
+      { desde: 33,  texto: "Pocas, pero al menos has acertado algunas" },
+      { desde: 66,  texto: "El detective ha podido recoger algunos datos, pero no muchos..." },
+      { desde: 100, texto: "¡Todas! Has ayudado al detective." }
     ],
     mensaje: "" },   // frase final opcional, tras la última foto
 
@@ -191,46 +200,69 @@ window.SORPRESAS = [
 
   /* 14 · VÍDEO (MP4). "poster" es una imagen previa opcional. */
   { dia: 14, portada: "claqueta", tipo: "video",
-    titulo: "[Título del vídeo]",
-    src: "assets/videos/dia-14.mp4",
+    titulo: "Un recuerdo de 2026",
+    src: "assets/videos/videodiacatorce.mp4",
     poster: "" },
 
   /* 15 · TEST: CUÁNTO ME CONOCE */
   { dia: 15, portada: "lupa", tipo: "test",
-    titulo: "¿Cuánto me conoces?",
+    titulo: "¿Cuánto conoces a Adri?",
     preguntas: [
-      { pregunta: "¿Cual es mi canción favorita?", opciones: [
+      { pregunta: "¿Cuál es su canción favorita?", opciones: [
         { texto: "Creep - Radiohead", foto: "assets/fotos/quince/creep.jpg" },
         { texto: "SKELETONS - Travis Scott", foto: "assets/fotos/quince/skeletons.jpg" },
         { texto: "90210 - Travis Scott", foto: "assets/fotos/quince/90210.jpg" },
         { texto: "The Show Must Go On - Queen", foto: "assets/fotos/quince/tsmgo.jpg" }], correcta: 1 },
-      { pregunta: "¿Cual es mi grupo musical favorito?", opciones: [
+      { pregunta: "¿Cuál es su grupo musical favorito?", opciones: [
         { texto: "Tame Impala", foto: "assets/fotos/quince/tame.jpg" },
         { texto: "Queen", foto: "assets/fotos/quince/queen.jpg" },
         { texto: "Gorillaz", foto: "assets/fotos/quince/gorillaz.jpg" },
         { texto: "Estopa", foto: "assets/fotos/quince/estopa.jpg" }], correcta: 0 },
-      { pregunta: "De estos países, ¿Cual me gustaría visitar antes?", opciones: [
+      { pregunta: "De estos países, ¿Cuál le gustaría visitar antes?", opciones: [
         { texto: "Japón", foto: "assets/fotos/quince/tk.jpg" },
         { texto: "Alemania", foto: "assets/fotos/quince/gmny.jpg" },
-        { texto: "Los Angeles", foto: "assets/fotos/quince/la.jpg" },
+        { texto: "Estados Unidos", foto: "assets/fotos/quince/la.jpg" },
         { texto: "Noruega", foto: "assets/fotos/quince/nw.jpg" }], correcta: 3 },
-      { pregunta: "¿Cual fué mi primera videoconsola?", opciones: [
+      { pregunta: "¿Cuál fué su primera videoconsola?", opciones: [
         { texto: "PlayStation 3", foto: "assets/fotos/quince/ps3.jpg" },
         { texto: "Nintendo DS", foto: "assets/fotos/quince/ds.png" },
         { texto: "PSP", foto: "assets/fotos/quince/psp.png" },
         { texto: "Xbox 360", foto: "assets/fotos/quince/360.jpg" }], correcta: 1 },
-      { pregunta: "¿Cual es mi album favorito de Travis?", opciones: [
+      { pregunta: "¿Cuál es su album favorito de Travis Scott?", opciones: [
         { texto: "Rodeo", foto: "assets/fotos/quince/90210.jpg" },
         { texto: "Birds In The Trap Sing McKnight", foto: "assets/fotos/quince/bitt.jpg" },
         { texto: "ASTROWORLD", foto: "assets/fotos/quince/skeletons.jpg" },
-        { texto: "UTOPIA", foto: "assets/fotos/quince/utopia.jpg" }], correcta: 2 }
+        { texto: "UTOPIA", foto: "assets/fotos/quince/utopia.jpg" }], correcta: 2 },
+      { pregunta: "¿Cuál es su rubia favorita?", opciones: [
+        { texto: "Estrella Damm", foto: "assets/fotos/quince/damm.jpg" },
+        { texto: "Alhambra Reserva 1925", foto: "assets/fotos/quince/1925.png" },
+        { texto: "La Milnueve (1906 Reserva Especial)", foto: "assets/fotos/quince/1906.jpg" },
+        { texto: "Victoria Málaga", foto: "assets/fotos/quince/vm.jpg" }], correcta: 2 },
+      { pregunta: "¿Cuál es su videojuego favorito de todos los tiempos?", opciones: [
+        { texto: "Red Dead Redemption II", foto: "assets/fotos/quince/rdr2.jpg" },
+        { texto: "Minecraft", foto: "assets/fotos/quince/mine.png" },
+        { texto: "The Legend of Zelda: Breath of the Wild", foto: "assets/fotos/quince/botw.png" },
+        { texto: "ARK Survival Evolved", foto: "assets/fotos/quince/ark.png" }], correcta: 0 },
+      { pregunta: "¿Cuál es el coche de sus sueños?", opciones: [
+        { texto: "Ferrari F40 Competizione", foto: "assets/fotos/quince/f40.jpg" },
+        { texto: "Lamborghini Revuelto", foto: "assets/fotos/quince/lambo.jpg" },
+        { texto: "Mercedes AMG GT 63 S BRABUS", foto: "assets/fotos/quince/g63.jpg" },
+        { texto: "Ferrari Enzo Argento Nürburgring", foto: "assets/fotos/quince/enzo.jpg" }], correcta: 3 },
+      { pregunta: "¿Cuál es su plan favorito?", opciones: [
+        { texto: "Ir al gimnasio", foto: "assets/fotos/quince/gym.png" },
+        { texto: "Noche de pelis/serie", foto: "assets/fotos/quince/peli.jpg" },
+        { texto: "Ir sin rumbo por el campo", foto: "assets/fotos/quince/ruta.jpg" },
+        { texto: "Previa con los amigos", foto: "assets/fotos/quince/previa.jpg" }], correcta: 2 },
+      { pregunta: "¿Cuál es su princesa favorita?", opciones: [
+        { texto: "Marta Cruz", foto: "assets/fotos/quince/mt.jpg" }], correcta: 0 }
     ],
     resultados: [
-      { desde: 0,   texto: "Que poco me conoces no?" },
-      { desde: 25,  texto: "Pfff 2 aciertos solo, vaya tela" },
-      { desde: 50,  texto: "3 de 5... no está mal pero uf" },
-      { desde: 75,  texto: "Caaaasi... es complicado la verdad" },
-      { desde: 100, texto: "¡Muy bien! ¿A la primera? No me lo creo" }
+      { desde: 10,   texto: "Bastante penoso de tu parte." },
+      { desde: 30,  texto: "Pfff q poquitas no?, vaya tela." },
+      { desde: 50,  texto: "La mitad... uf." },
+      { desde: 60,  texto: "Casi al límite... pero bueno." },
+      { desde: 70,  texto: "Bueeeno... está bien. Es complicado la verdad." },
+      { desde: 100, texto: "¡Muy bien! ¿A la primera? No me lo creo." }
     ] },
 
   /* 16 · TERCER FRAGMENTO */
@@ -274,9 +306,8 @@ window.SORPRESAS = [
 
   /* 21 · TU VIDEOJUEGO. Pega la dirección completa (empieza por https://) */
   { dia: 21, portada: "mando", tipo: "juego",
-    titulo: "Hora de jugar",
-    texto: "He creado algo para ti.",
-    url: "",
+    titulo: "HORA DE JUGAR",
+    url: "https://calendario2026.github.io/juego/JUGAR.html",
     textoBoton: "Jugar ahora" },
 
   /* 22 · TEST LIBRE (lo que se te ocurra) */
