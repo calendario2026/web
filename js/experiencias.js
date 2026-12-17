@@ -857,6 +857,165 @@
     pregunta();
   };
 
+  /* ---------- 18. Verdadero o falso contrarreloj ----------
+     Cada pregunta: { pregunta, foto, opciones: ["Verdadero", "Falso"], correcta: 0 o 1 }.
+     "segundos" es el tiempo por pregunta. Si se agota, cuenta como fallada. */
+  X.vf = (cuerpo, item, h) => {
+    const preguntas = item.preguntas || [];
+    const total = Math.max(3, Number(item.segundos) || 10) * 1000;
+    const AGOTADO = -1;
+    const firma = JSON.stringify(preguntas);
+    const g = h.memoria.dato(item.dia);
+    const vale = g && g.firma === firma;
+    let respuestas = vale && Array.isArray(g.respuestas) ? g.respuestas : [];
+    // Momento en que vence la pregunta en curso: cerrar y volver a abrir no regala tiempo
+    let limite = vale && Number.isFinite(g.limite) ? g.limite : null;
+    let reloj = null, espera = null;
+    const cabecera = cuerpo.closest("dialog").querySelector("#visor-dia");
+    const zona = h.crear("div", "vf");
+    cuerpo.append(zona);
+
+    const parar = () => { cancelAnimationFrame(reloj); clearTimeout(espera); };
+    h.alCerrar(parar);
+    const guardar = () => h.memoria.guardar(item.dia, { firma, respuestas, limite });
+    // Segundos enteros; en los 3 últimos, con dos decimales (x.xx)
+    const marcador = (ms) => (ms > 3000 ? String(Math.ceil(ms / 1000)) : (ms / 1000).toFixed(2));
+
+    function pregunta() {
+      parar();
+      const i = respuestas.length;
+      if (i >= preguntas.length) return resultado();
+      const q = preguntas[i];
+
+      cabecera.textContent = `Pregunta ${i + 1} de ${preguntas.length}`;
+      const crono = h.crear("div", "vf__crono");
+      const pista = h.crear("div", "vf__pista");
+      const barra = h.crear("i");
+      pista.append(barra);
+      const cifra = h.crear("strong", "vf__cifra", marcador(total));
+      crono.append(pista, cifra);
+      const aviso = h.crear("p", "solo-lectores");
+      aviso.setAttribute("aria-live", "assertive");
+
+      const marco = h.crear("figure", "vf__foto");
+      const foto = medio(h, "img", q.foto || `assets/fotos/dieciocho/${i + 1}.jpg`, q.fotoAlt || `Foto de la pregunta ${i + 1}`);
+      marco.append(foto);
+      const titulo = h.crear("h3", "", q.pregunta);
+      titulo.tabIndex = -1;
+
+      const opciones = h.crear("div", "vf__opciones");
+      const botones = q.opciones.slice(0, 2).map((op, n) => {
+        const b = h.boton("", `vf__boton vf__boton--${n ? "no" : "si"}`, () => responder(n));
+        const icono = h.crear("i", "vf__icono");
+        icono.setAttribute("aria-hidden", "true");
+        b.append(icono, h.crear("span", "", textoOpcion(op)));
+        b.disabled = true; // se activan cuando arranca el reloj
+        opciones.append(b);
+        return b;
+      });
+      const veredicto = h.crear("p", "vf__veredicto");
+      veredicto.setAttribute("role", "status");
+      const seguir = h.boton(i === preguntas.length - 1 ? "Ver resultado" : "Siguiente", "btn btn--grande", pregunta);
+      seguir.hidden = true;
+
+      const restante = () => Math.max(0, limite - Date.now());
+      function pintarReloj(ms) {
+        cifra.textContent = marcador(ms);
+        barra.style.transform = `scaleX(${ms / total})`;
+        const apurado = ms > 0 && ms <= 3000;
+        if (apurado && !zona.classList.contains("vf--apurado")) aviso.textContent = "Quedan 3 segundos";
+        zona.classList.toggle("vf--apurado", apurado);
+      }
+
+      function responder(n) {
+        if (respuestas.length > i) return;
+        const ms = restante();
+        if (ms <= 0) n = AGOTADO;
+        parar();
+        respuestas.push(n);
+        zona.querySelector(".vf__avance .actual").className = n === q.correcta ? "bien" : "mal";
+        limite = null;
+        guardar();
+        pintarReloj(n === AGOTADO ? 0 : ms);
+        // el contador se queda parado donde estaba
+        zona.classList.add("vf--parado");
+        botones.forEach((b, k) => {
+          b.disabled = true;
+          if (k === q.correcta) b.classList.add("es-correcta");
+          if (k === n) b.classList.add("es-elegida", n === q.correcta ? "es-acierto" : "es-fallo");
+        });
+        const buena = textoOpcion(q.opciones[q.correcta]);
+        veredicto.textContent = n === q.correcta ? "¡Correcto! ♥"
+          : n === AGOTADO ? `Se acabó el tiempo. Era «${buena}».`
+          : `Fallaste. Era «${buena}».`;
+        seguir.hidden = false;
+        seguir.focus({ preventScroll: true });
+        seguir.scrollIntoView({ block: "nearest" });
+      }
+
+      // El reloj arranca cuando la foto ya se ve (o a los 3 s si la conexión va lenta)
+      let enMarcha = false;
+      function arrancar() {
+        if (enMarcha || !zona.isConnected || !crono.isConnected) return;
+        enMarcha = true;
+        clearTimeout(espera);
+        if (limite === null) { limite = Date.now() + total; guardar(); }
+        botones.forEach((b) => { b.disabled = false; });
+        const tic = () => {
+          if (!crono.isConnected || !h.sigueAbierto()) return parar();
+          const ms = restante();
+          pintarReloj(ms);
+          if (ms <= 0) return responder(AGOTADO);
+          reloj = requestAnimationFrame(tic);
+        };
+        tic();
+      }
+
+      zona.className = "vf";
+      // puntos de avance: verde acertada, rojo fallada, dorado la actual
+      const avance = h.crear("div", "vf__avance");
+      avance.setAttribute("aria-hidden", "true");
+      preguntas.forEach((p, k) => avance.append(h.crear("i", k === i ? "actual" : k < i ? (respuestas[k] === p.correcta ? "bien" : "mal") : "")));
+      zona.replaceChildren(avance, titulo, marco, crono, opciones, veredicto, centrado(h, seguir), aviso);
+      cuerpo.closest("dialog").scrollTop = 0;
+      if (i) titulo.focus({ preventScroll: true });
+      foto.addEventListener("load", arrancar);
+      foto.addEventListener("error", arrancar);
+      espera = setTimeout(arrancar, 3000);
+      // la foto siguiente se va descargando
+      const proxima = preguntas[i + 1];
+      if (proxima && proxima.foto) new Image().src = proxima.foto;
+    }
+
+    function resultado() {
+      cabecera.textContent = `${item.dia} de diciembre`;
+      zona.className = "vf";
+      const aciertos = preguntas.filter((q, i) => respuestas[i] === q.correcta).length;
+      const porcentaje = preguntas.length ? Math.round((aciertos / preguntas.length) * 100) : 100;
+      const premio = [...(item.resultados || [])].sort((a, b) => b.desde - a.desde).find((r) => porcentaje >= r.desde);
+      const caja = h.crear("div", "resultado");
+      caja.tabIndex = -1;
+      caja.append(h.crear("div", "resultado__marca", `${aciertos}/${preguntas.length}`));
+      if (premio) caja.append(parrafo(h, premio.texto, "frase-final"));
+      const repaso = h.crear("details");
+      repaso.append(h.crear("summary", "", "Ver mis respuestas"));
+      preguntas.forEach((q, i) => {
+        const r = respuestas[i];
+        const dicho = r === AGOTADO ? "Sin responder (tiempo agotado)" : textoOpcion(q.opciones[r]);
+        repaso.append(parrafo(h, `${r === q.correcta ? "✓" : "✗"} ${q.pregunta} → ${dicho}`));
+      });
+      const otra = h.boton("Repetir el test", "btn btn--suave", () => {
+        respuestas = [];
+        limite = null;
+        guardar();
+        pregunta();
+      });
+      zona.replaceChildren(caja, repaso, centrado(h, otra));
+      if (h.sigueAbierto()) { h.celebrar(60); caja.focus(); }
+    }
+    pregunta();
+  };
+
   /* ---------- 8, 13. Rasca y gana ---------- */
   // Un premio puede ser un texto o { texto, probabilidad } (en %). Los que no llevan
   // probabilidad se reparten a partes iguales lo que falta hasta 100. Si no suman 100, se ajusta proporcionalmente.
@@ -1028,7 +1187,14 @@
   /* ---------- 12, 18. Invitaciones ---------- */
   X.invitacion = (cuerpo, item, h) => {
     const carta = h.crear("article", "invitacion");
-    carta.append(h.crear("div", "invitacion__icono", item.icono), parrafo(h, "Estás invitada"), h.crear("h3", "", item.lugar), parrafo(h, item.texto, "invitacion__texto"));
+    if (item.estilo) carta.classList.add(`invitacion--${item.estilo}`);
+    carta.append(h.crear("div", "invitacion__icono", item.icono), parrafo(h, "Estás invitada"), h.crear("h3", "", item.lugar));
+    if (item.foto) {
+      const marco = h.crear("figure", "invitacion__foto");
+      marco.append(medio(h, "img", item.foto, item.fotoAlt || item.lugar));
+      carta.append(marco);
+    }
+    if (item.texto) carta.append(parrafo(h, item.texto, "invitacion__texto"));
     const datos = h.crear("dl");
     [["Cuándo", item.fecha], ["Hora", item.hora]].forEach(([k, v]) => {
       const d = h.crear("div");
@@ -1036,7 +1202,7 @@
       datos.append(d);
     });
     const sello = h.crear("div", "invitacion__sello", "¡Cita confirmada!");
-    const si = h.boton("¡Sí, quiero ir!", "btn btn--grande", () => {
+    const si = h.boton("¡Sí, quiero ir!", "btn btn--grande btn--invitacion", () => {
       h.memoria.guardar(item.dia, true);
       aceptar();
       h.celebrar(70);
@@ -1059,7 +1225,7 @@
   };
 
   /* ---------- Visor de imágenes (cómic y fotos del futuro) ---------- */
-  function pasaPaginas(h, fotos, nombre) {
+  function pasaPaginas(h, fotos, nombre, conLupa) {
     let i = 0;
     const caja = h.crear("div", "paginas");
     const hueco = h.crear("div", "paginas__hueco");
@@ -1074,9 +1240,16 @@
     };
     const atras = h.boton("‹ Anterior", "btn btn--suave", () => ir(i - 1));
     const sigue = h.boton("Siguiente ›", "btn btn--suave", () => ir(i + 1));
-    let inicio = null;
-    hueco.addEventListener("pointerdown", (e) => { inicio = e.clientX; });
+    let inicio = null, deslizado = false;
+    const abrirLupa = () => window.ampliar(fotos, i, nombre, ir);
+    if (conLupa) {
+      hueco.classList.add("paginas__hueco--lupa");
+      // un toque en la página la abre a pantalla completa (un deslizamiento no)
+      hueco.addEventListener("click", (e) => { if (!deslizado && e.target.tagName === "IMG") abrirLupa(); });
+    }
+    hueco.addEventListener("pointerdown", (e) => { inicio = e.clientX; deslizado = false; });
     hueco.addEventListener("pointerup", (e) => {
+      deslizado = inicio !== null && Math.abs(e.clientX - inicio) > 10;
       if (inicio !== null && Math.abs(e.clientX - inicio) > 50) ir(i + (e.clientX < inicio ? 1 : -1));
       inicio = null;
     });
@@ -1086,6 +1259,10 @@
     });
     const mandos = centrado(h, atras, cuenta, sigue);
     caja.append(hueco, mandos);
+    if (conLupa) {
+      const lupa = h.boton("🔍 Ampliar página", "btn btn--grande", abrirLupa);
+      caja.append(centrado(h, lupa));
+    }
     ir(0);
     return caja;
   }
@@ -1093,7 +1270,7 @@
   /* ---------- 17. Cómic ---------- */
   X.comic = (cuerpo, item, h) => {
     if (!item.paginas || !item.paginas.length) throw new Error("no hay páginas");
-    cuerpo.append(pasaPaginas(h, item.paginas, "Página"));
+    cuerpo.append(pasaPaginas(h, item.paginas, "Página", true));
   };
 
   /* ---------- 20. Máquina del tiempo ---------- */

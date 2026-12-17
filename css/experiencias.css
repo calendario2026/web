@@ -279,3 +279,81 @@ details summary { cursor: pointer; padding: 8px; text-align: center; }
 .tier__cosa--foto span { position: absolute; left: 3px; right: 3px; bottom: 2px; text-align: left; font: 700 .72rem/1.1 var(--texto); color: #fff; overflow-wrap: anywhere; pointer-events: none;
   text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 -1px 0 #000, 0 1px 0 #000, -1px 0 0 #000, 1px 0 0 #000; }
 .tier__cosas .tier__cosa--foto span { font-size: .62rem; }
+
+/* Día 18: verdadero o falso contrarreloj. Orden: pregunta, foto, contador, opciones */
+.visor--vf { color: var(--crema); background: radial-gradient(ellipse 100% 55% at 50% 30%, #3b2c6b, transparent), linear-gradient(#141c40, #0a1128); }
+.visor--vf .visor__cabecera p { color: var(--oro); }
+.visor--vf .visor__caja { padding-bottom: 16px; }
+.visor--vf h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.vf { max-width: 420px; margin: 0 auto; text-align: center; }
+.vf__avance { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.vf__avance i { width: 26px; height: 5px; border-radius: 5px; background: rgb(255 255 255 / .18); }
+.vf__avance .actual { background: var(--oro); box-shadow: 0 0 10px var(--oro); }
+.vf__avance .bien { background: #9fdcb0; }
+.vf__avance .mal { background: #f3a6a1; }
+.vf h3 { min-height: 2.4em; display: grid; place-items: center; margin: 8px 0 10px; font-size: clamp(1.15rem, 5vw, 1.4rem); line-height: 1.2; }
+/* Foto 1:1 con marco dorado */
+.vf__foto { width: min(100%, 320px, 100dvh - 468px); min-width: min(100%, 180px); aspect-ratio: 1; margin: 0 auto; padding: 5px; border-radius: 24px; background: linear-gradient(135deg, #b5862a, #ffe9a6 35%, #c99a3c 65%, #fff0bd); box-shadow: 0 12px 30px rgb(0 0 0 / .45), 0 0 34px rgb(244 201 93 / .22); transition: box-shadow .3s; }
+.vf__foto img, .vf__foto .falta { display: block; width: 100%; height: 100%; border-radius: 19px; }
+.vf__foto img { object-fit: cover; }
+.vf__foto .falta { display: grid; place-items: center; margin: 0; padding: 12px; font-size: .75rem; background: #1d2650; }
+/* Contador: barra sobre las dos opciones y círculo en el centro */
+.vf__crono { position: relative; display: grid; place-items: center; height: 76px; margin: 4px 0; }
+.vf__pista { position: absolute; left: 4px; right: 4px; height: 8px; border-radius: 8px; background: rgb(255 255 255 / .13); overflow: hidden; }
+.vf__pista i { display: block; height: 100%; background: linear-gradient(90deg, #e0a843, #ffe8ad); transform-origin: left; }
+.vf__cifra { position: relative; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; font: 800 1.7rem var(--texto); font-variant-numeric: tabular-nums; color: var(--tinta); background: var(--crema); border: 4px solid var(--oro); box-shadow: 0 0 0 6px #1a2148, 0 0 24px rgb(244 201 93 / .55); }
+.vf--apurado .vf__cifra, .vf--agotado .vf__cifra { font-size: 1.3rem; color: #fff; background: #e4574a; border-color: #ffc2b8; box-shadow: 0 0 0 6px #1a2148, 0 0 30px 6px rgb(255 100 80 / .7); }
+.vf--apurado .vf__cifra { animation: vf-latido 1s ease-out infinite; }
+.vf--apurado .vf__pista i { background: #ff7566; }
+.vf--apurado .vf__foto { box-shadow: 0 0 34px 6px rgb(255 100 80 / .5); }
+.vf--parado .vf__cifra { animation: none; }
+@keyframes vf-latido { 0% { scale: 1.18; } 60% { scale: 1; } }
+/* Dos cuadrados grandes, pegados */
+.vf__opciones { display: grid; grid-template-columns: 1fr 1fr; border-radius: 26px; box-shadow: 0 12px 28px rgb(0 0 0 / .4); }
+.vf__boton { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; aspect-ratio: 1; min-width: 0; padding: 6px; font: 700 clamp(1.25rem, 6vw, 1.65rem) var(--titulos); border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: opacity .25s, filter .15s; }
+.vf__boton--si { color: #1c5033; background: linear-gradient(165deg, #dcf5e1, #addfba); border-radius: 26px 0 0 26px; }
+.vf__boton--no { color: #7c2a2c; background: linear-gradient(165deg, #fde2df, #f4b5b0); border-radius: 0 26px 26px 0; }
+.vf__icono { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; font: 800 1.9rem var(--texto); font-style: normal; background: rgb(255 255 255 / .75); box-shadow: 0 4px 10px rgb(0 0 0 / .1); }
+.vf__boton--si .vf__icono::before { content: "✓"; }
+.vf__boton--no .vf__icono::before { content: "✕"; }
+.vf__boton:active:not(:disabled) { filter: brightness(.92); }
+.vf__boton:disabled { cursor: default; }
+.vf--parado .vf__boton:not(.es-correcta, .es-elegida) { opacity: .35; }
+.vf__boton.es-elegida { box-shadow: inset 0 0 0 5px var(--oro); }
+.vf__boton.es-correcta .vf__icono { color: #fff; background: #3c9a62; }
+.vf__boton.es-fallo .vf__icono { color: #fff; background: #c8484a; }
+.vf__boton.es-correcta .vf__icono::before { content: "✓"; }
+.vf__boton.es-fallo .vf__icono::before { content: "✕"; }
+.vf__veredicto { min-height: 1.5em; margin: 8px 0 0; font-weight: 700; }
+.vf .centrado { margin-top: 4px; }
+.vf details p { text-align: left; }
+.vf .resultado__marca { border-color: var(--oro); }
+@media (max-width: 600px) {
+  .visor.visor--vf { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border-width: 0; border-radius: 0; }
+  .visor--vf .visor__caja { padding-top: 10px; }
+}
+
+/* Foto de la invitación */
+.invitacion__foto { max-width: 300px; margin: 14px auto; padding: 4px; border-radius: 16px; background: linear-gradient(135deg, #b5862a, #ffe9a6 35%, #c99a3c 65%, #fff0bd); box-shadow: 0 10px 24px rgb(0 0 0 / .45); }
+.invitacion__foto img { display: block; width: 100%; max-height: 32dvh; object-fit: cover; border-radius: 12px; }
+.invitacion:has(.invitacion__foto) .invitacion__icono { font-size: 2.4rem; }
+.invitacion:has(.invitacion__foto) h3 { font-size: clamp(1.8rem, 9vw, 2.4rem); }
+.invitacion__foto .falta { margin: 0; padding: 18px 10px; font-size: .8rem; color: var(--crema); background: #1d2650; border-radius: 12px; }
+
+/* Invitación estilo Doomsday: metal oscuro con detalles en verde Doom */
+.visor:has(.invitacion--doomsday) { color: #e9edeb; background: #0d0f0e; border-color: #4a524e; }
+.visor:has(.invitacion--doomsday) .visor__cabecera p { color: #9aa6a0; }
+.visor:has(.invitacion--doomsday) h2 { color: #f1f4f2; }
+.invitacion--doomsday { color: #e9edeb; border: 1px solid #4a524e; outline: 1px solid rgb(61 214 123 / .35); outline-offset: -9px; border-radius: 6px; box-shadow: 0 14px 30px rgb(0 0 0 / .5);
+  background: repeating-linear-gradient(115deg, rgb(255 255 255 / .02) 0 2px, transparent 2px 8px), linear-gradient(170deg, #202523, #0f1211); }
+.invitacion--doomsday .invitacion__icono { filter: grayscale(1) brightness(1.15); }
+.invitacion--doomsday > p:first-of-type { letter-spacing: .35em; text-transform: uppercase; font-size: .78rem; color: #93a09a; }
+.invitacion--doomsday h3 { position: relative; padding-bottom: 14px; text-transform: uppercase; letter-spacing: .06em; color: transparent; background: linear-gradient(180deg, #ffffff, #aeb8b3 60%, #e4e9e6); -webkit-background-clip: text; background-clip: text; }
+.invitacion--doomsday h3::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 64px; height: 3px; translate: -50% 0; background: #3dd67b; box-shadow: 0 0 10px rgb(61 214 123 / .7); }
+.invitacion--doomsday .invitacion__foto { border-radius: 4px; padding: 3px; background: linear-gradient(135deg, #5d6662, #d6dcd8 40%, #77817c 70%, #eef1ef); box-shadow: 0 10px 24px rgb(0 0 0 / .6); clip-path: polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px)); }
+.invitacion--doomsday .invitacion__foto img { border-radius: 2px; }
+.invitacion--doomsday dt { color: #3dd67b; letter-spacing: .15em; text-transform: uppercase; font-size: .75rem; opacity: 1; }
+.invitacion--doomsday dd { color: #f1f4f2; }
+.invitacion--doomsday .invitacion__sello { color: #3dd67b; }
+.btn--invitacion { color: #04210f; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; background: linear-gradient(180deg, #52e08e, #26a85d); box-shadow: 0 5px 0 #0f6b37; }
+.btn--invitacion:active { translate: 0 3px; box-shadow: 0 2px 0 #0f6b37; }

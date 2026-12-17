@@ -280,25 +280,35 @@ window.SORPRESAS = [
       "assets/comic/comictres.jpg"
     ] },
 
-  /* 18 · TEST LIBRE (lo que se te ocurra) */
-  { dia: 18, portada: "pulsador", tipo: "test",
+  /* 18 · VERDADERO O FALSO CONTRARRELOJ
+     "segundos": tiempo por pregunta. "foto": imagen cuadrada (1:1) de cada pregunta.
+     "correcta": 0 = Verdadero, 1 = Falso. */
+  { dia: 18, portada: "pulsador", tipo: "vf", segundos: 10,
     titulo: "VERDADERO O FALSO",
     preguntas: [
-      { pregunta: "El primer regalo que te hice fué un oso de peluche y una carta", opciones: ["Verdadero", "Falso"], correcta: 1},
-      { pregunta: "En el zoo de Valencia vimos tigres", opciones: ["Verdadero", "Falso"], correcta: 1},
-      { pregunta: "Nos conocimos un Sábado", opciones: ["Verdadero", "Falso"], correcta: 0 },
-      { pregunta: "Tenía que volver franco", opciones: ["Verdadero", "Falso"], correcta: 0 },
-      { pregunta: "Marta conduce genial, es la mejor conductora del mundo", opciones: ["Verdadero", "Falso"], correcta: 1 },
-      { pregunta: "La tengo pequeñita", opciones: ["Verdadero", "Falso"], correcta: 1 }
+      { pregunta: "El primer regalo que te hice fué un oso de peluche, bombones y una carta", foto: "assets/fotos/dieciocho/regalo.jpg", opciones: ["Verdadero", "Falso"], correcta: 1},
+      { pregunta: "En el zoo de Valencia vimos tigres", foto: "assets/fotos/dieciocho/tigre.jpg", opciones: ["Verdadero", "Falso"], correcta: 1},
+      { pregunta: "Nos conocimos un Sábado", foto: "assets/fotos/dieciocho/calendario.jpg", opciones: ["Verdadero", "Falso"], correcta: 0 },
+      { pregunta: "En madrid cenamos kebab", foto: "assets/fotos/dieciocho/kebab.jpg", opciones: ["Verdadero", "Falso"], correcta: 0 },
+      { pregunta: "Marta conduce genial, es la mejor conductora del mundo", foto: "assets/fotos/dieciocho/coche.png", opciones: ["Verdadero", "Falso"], correcta: 1 },
+      { pregunta: "Ymir Fritz estaba enamorada del rey Fritz", foto: "assets/fotos/dieciocho/ymir.jpg", opciones: ["Verdadero", "Falso"], correcta: 0 },
+      { pregunta: "¿Has tenido pesadillas con este señor?", foto: "assets/fotos/dieciocho/sanxe.jpg", opciones: ["Verdadero", "Falso"], correcta: 0 },
     ],
-    resultados: [ { desde: 0, texto: "No sabía que más poner jajajaja" } ] },
+    resultados: [
+      { desde: 0,   texto: "Bastante penoso de tu parte." },
+      { desde: 30,  texto: "Vaya tela." },
+      { desde: 50,  texto: "La mitad... uf." },
+      { desde: 70,  texto: "Bueeeno..." },
+      { desde: 100, texto: "Siete de siete como CR7 SIUUU" }
+    ] },
 
-  /* 19 · INVITACIÓN AL CINE */
-  { dia: 19, portada: "palomitas", tipo: "invitacion", icono: "🎬",
+/* 19 · INVITACIÓN AL CINE */
+  { dia: 19, portada: "palomitas", tipo: "invitacion", estilo: "doomsday", icono: "🎬",
     titulo: "Te invito al cine",
     lugar: "Cine Bowling Linares",
-    fecha: "Tú decides", hora: "Tú decides",
-    texto: "A la película que tú quieras" },
+    foto: "assets/fotos/entradas.png",
+    fecha: "Hoy", hora: "16:00",
+    texto: "" },
 
   /* 20 · VALE PARA UNA TARDE DE REPOSTERÍA */
   { dia: 20, portada: "cupcake", tipo: "vale", icono: "🧁",
