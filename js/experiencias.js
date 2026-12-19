@@ -1422,5 +1422,159 @@
     if (!h.menosMovimiento.matches) setTimeout(() => { if (h.sigueAbierto()) h.celebrar(90); }, 500);
   };
 
+  /* ---------- 20. Wrapped del año (tipo "wrapped") ----------
+     Todo se lee de contenidos.js (ver GUIA). Cada bloque es opcional: si falta, esa pantalla no sale.
+     nombres: ["A","B"] · teQuiero: 0 · diasJuntos: 0 · ciudades: ["A","B"] (o un número) · cafeterias / restaurantes: { visitas, top: [{ nombre, veces }] }
+     contadores: [{ emoji, antes, valor, despues, extra }]
+     alsa: { trayectos: [{ origen, destino, km, veces }], nota: "..." } (veces = billetes entre los dos; km = por trayecto) · final: "texto" */
+  X.wrapped = (cuerpo, item, h) => {
+    const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const fmt = (n) => Math.round(n).toLocaleString("es-ES");
+    const menos = h.menosMovimiento.matches;
+    const st = (i) => `style="--i:${i}"`;
+    const anio = (window.CONFIG && window.CONFIG.anio) || new Date().getFullYear();
+    const nombres = (item.nombres || []).filter(Boolean);
+    const S = []; // { html, enter(el), leave(el) }
+
+    const contador = (emoji, antes, valor, despues, extra) =>
+      `<span class="wr__ico in" ${st(0)}>${emoji}</span><p class="wr__antes in" ${st(1)}>${antes}</p>` +
+      `<div class="wr__num in" ${st(2)} data-n="${Number(valor) || 0}">0</div><h3 class="in" ${st(3)}>${despues}</h3>` +
+      (extra ? `<p class="wr__extra in" ${st(4)}>${extra}</p>` : "");
+    const top5 = (lista) => [...(lista || [])].sort((p, q) => (Number(q.veces) || 0) - (Number(p.veces) || 0)).slice(0, 5);
+    const ranking = (titulo, sub, lista, unidad) => {
+      const top = top5(lista), max = Math.max(1, ...top.map((x) => Number(x.veces) || 0));
+      return `<h3 class="in" ${st(0)}>${titulo}</h3><p class="wr__sub in" ${st(1)}>${sub}</p><ol class="wr__rank">` +
+        top.map((x, i) => `<li class="in" style="--i:${i + 2};--w:${(Number(x.veces) || 0) / max}"><span class="wr__n">${i + 1}</span><b>${esc(x.nombre)}</b><em>${esc(x.veces)} ${unidad}</em></li>`).join("") + `</ol>`;
+    };
+
+    /* Portada */
+    S.push({ html: `<span class="wr__ico in" ${st(0)}>✨</span><h3 class="wr__gran in" ${st(1)}>Wrapped<br>${anio}</h3>` +
+      `<p class="wr__extra in" ${st(2)}>${nombres.length ? esc(nombres.join(" y ")) + " resumen" : "Nuestro resumen"} del año con datos reales</p><p class="wr__pista in" ${st(3)}>` });
+
+    if (item.diasJuntos != null) {
+      const bisiesto = anio % 4 === 0 && (anio % 100 !== 0 || anio % 400 === 0), diasAnio = bisiesto ? 366 : 365;
+      const v = Math.max(0, Number(item.diasJuntos) || 0), pct = Math.min(100, (v / diasAnio) * 100);
+      S.push({ html: `<p class="wr__antes in" ${st(0)}>Este año nos hemos visto</p>` +
+        `<div class="wr__aro in" ${st(1)}><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="wr__pista" cx="50" cy="50" r="44" pathLength="100"/><circle class="wr__val" cx="50" cy="50" r="44" pathLength="100" style="--v:${pct.toFixed(2)}"/></svg>` +
+        `<div class="wr__aro-c"><div class="wr__num wr__num--aro" data-n="${v}">0</div><span>de ${diasAnio}</span></div></div>` +
+        `<h3 class="in" ${st(2)}>días juntos</h3><p class="wr__extra in" ${st(3)}>El ${pct.toLocaleString("es-ES", { maximumFractionDigits: 1 })} % del año</p>` });
+    }
+
+    const c = item.cafeterias, r = item.restaurantes;
+    if (c) {
+      const v = Number(c.visitas) || 0;
+      S.push({ html: contador("☕", "Este año hemos ido a una cafetería", v, "veces") });
+      if (c.top?.length) S.push({ html: ranking("Nuestro top 5 de cafeterías", `La ganadora: ${esc(top5(c.top)[0].nombre)}`, c.top, "veces") });
+    }
+    if (r) {
+      const v = Number(r.visitas) || 0;
+      S.push({ html: contador("🍽️", "Nos hemos sentado a la mesa de un restaurante", v, "veces", "") });
+      if (r.top?.length) S.push({ html: ranking("Nuestro top 5 de restaurantes", `Wrapped patrocinado por: ${esc(top5(r.top)[0].nombre)}`, r.top, "veces") });
+    }
+    (item.contadores || []).forEach((k) => S.push({ tema: "vino", html: contador(esc(k.emoji || "💛"), esc(k.antes), k.valor, esc(k.despues), k.extra ? esc(k.extra) : "") }));
+
+    if (item.ciudades != null) {
+      const lista = Array.isArray(item.ciudades) ? item.ciudades.filter(Boolean) : [];
+      const n = Array.isArray(item.ciudades) ? lista.length : Number(item.ciudades) || 0;
+      S.push({ html: contador("🗺️", "Juntos hemos viajado a", n, n === 1 ? "ciudad" : "ciudades", "") +
+        (lista.length ? `<div class="wr__chips">${lista.map((x, i) => `<span class="in" style="--i:${i * 0.4 + 4}">${esc(x)}</span>`).join("")}</div>` : "") });
+    }
+
+    const a = item.alsa;
+    if (a?.trayectos?.length) {
+      const T = a.trayectos;
+      const viajes = a.viajes ?? T.reduce((s, t) => s + (Number(t.veces) || 0), 0);
+      const km = a.km ?? T.reduce((s, t) => s + (Number(t.km) || 0) * (Number(t.veces) || 0), 0);
+      const horas = km / 90;
+      const nota = a.nota ?? "Sin contar los que ella ha hecho de Baeza a Granada";
+      const notaHtml = (i) => (nota ? `<p class="wr__nota in" ${st(i)}>${esc(nota)}</p>` : "");
+      let raf = 0;
+      S.push({
+        html: `<span class="wr__ico in" ${st(0)}>🚌</span><p class="wr__antes in" ${st(1)}>Entre los dos hemos cogido el Alsa</p><div class="wr__num in" ${st(2)} data-n="${viajes}">0</div><h3 class="in" ${st(3)}>veces</h3>` +
+          `<div class="wr__ruta in" ${st(4)}><svg viewBox="0 0 300 80" aria-hidden="true"><path d="M20 55 C 80 5, 140 85, 200 35 S 270 20, 280 40"/><circle cx="20" cy="55" r="6"/><circle cx="280" cy="40" r="6"/></svg>` +
+          `<span class="wr__eti wr__eti--a">${esc(T[0].origen)}</span><span class="wr__eti wr__eti--b">${esc(T[0].destino)}</span><span class="wr__bus">🚌</span></div>` +
+          `<ul class="wr__trays">${T.map((t, i) => `<li class="in" ${st(i + 5)}><b>${esc(t.origen)} → ${esc(t.destino)}</b><em>${esc(t.veces)} ${Number(t.veces) === 1 ? "vez" : "veces"}</em></li>`).join("")}</ul>` + notaHtml(T.length + 5),
+        enter(el) {
+          const p = el.querySelector("path"), bus = el.querySelector(".wr__bus"), svg = el.querySelector("svg"), L = p.getTotalLength();
+          const poner = (k) => { const pt = p.getPointAtLength(L * k), w = svg.getBoundingClientRect(); bus.style.left = (pt.x / 300) * w.width + "px"; bus.style.top = (pt.y / 80) * w.height + "px"; };
+          cancelAnimationFrame(raf);
+          if (menos) return poner(1);
+          // ida y vuelta, como los trayectos
+          let t0; const vuelta = (ts) => { t0 ??= ts; const f = ((ts - t0) % 6000) / 6000, x = f < 0.5 ? f * 2 : (1 - f) * 2; poner(1 - (1 - x) ** 2); raf = requestAnimationFrame(vuelta); };
+          setTimeout(() => { raf = requestAnimationFrame(vuelta); }, 500);
+        },
+        leave() { cancelAnimationFrame(raf); }
+      });
+      S.push({ html: `<p class="wr__antes in" ${st(0)}>Eso significa que hemos recorrido unos</p><div class="wr__num wr__num--km in" ${st(1)} data-n="${km}">0</div><h3 class="in" ${st(2)}>kilómetros juntos</h3>` +
+        `<p class="wr__extra in" ${st(3)}>Eso es como de aquí a Milán (Italia)</p>` + notaHtml(4) });
+    }
+
+    if (item.teQuiero != null) {
+      const n = Number(item.teQuiero) || 0, dA = anio % 4 === 0 && (anio % 100 !== 0 || anio % 400 === 0) ? 366 : 365;
+      S.push({ tema: "vino", html: contador("💌", "Nos hemos dicho “te quiero”", n, "veces", n > 0 ? `${(n / dA).toLocaleString("es-ES", { maximumFractionDigits: 1 })} al día de media (solo mensajes)` : "") });
+    }
+
+    S.push({
+      html: `<span class="wr__ico in" ${st(0)}>💛</span><h3 class="wr__gran in" ${st(1)}>${anio}<br>Wrapped</h3>${item.final ? `<p class="wr__extra in" ${st(2)}>${esc(item.final)}</p>` : ""}` +
+        `<div class="centrado in" ${st(3)}><button type="button" class="btn" data-acc="confeti">🎉 Más confeti</button><button type="button" class="btn btn--suave" data-acc="otra">Volver a verlo</button></div>`,
+      enter() { if (!menos) setTimeout(() => { if (h.sigueAbierto() && cur === S.length - 1) h.celebrar(110); }, 450); }
+    });
+
+    /* ---------- Montaje ---------- */
+    const raiz = h.crear("div", "wr");
+    const barras = h.crear("div", "wr__barras");
+    const diapos = S.map((s, i) => {
+      const e = h.crear("section", "wr__s");
+      e.dataset.t = s.tema || i % 5;
+      e.innerHTML = s.html;
+      raiz.append(e); barras.append(h.crear("i"));
+      return e;
+    });
+    raiz.append(barras);
+    cuerpo.append(raiz);
+
+    let cur = -1; const relojes = new Set();
+    h.alCerrar(() => { relojes.forEach(cancelAnimationFrame); relojes.clear(); S.forEach((s, i) => s.leave?.(diapos[i])); dialogo.removeEventListener("keydown", teclas); });
+    const contar = (el) => {
+      const hasta = Number(el.dataset.n) || 0;
+      if (menos) { el.textContent = fmt(hasta); return; }
+      const t0 = performance.now() + 450, dur = 1500;
+      const paso = (n) => { const k = Math.min(1, Math.max(0, (n - t0) / dur)); el.textContent = fmt(hasta * (k === 1 ? 1 : 1 - 2 ** (-10 * k)));
+        if (k < 1) relojes.add(requestAnimationFrame(paso)); };
+      relojes.add(requestAnimationFrame(paso));
+    };
+    function ir(n) {
+      if (n < 0 || n >= S.length || n === cur) return;
+      if (cur >= 0) { diapos[cur].classList.remove("on"); S[cur].leave?.(diapos[cur]); }
+      cur = n;
+      const el = diapos[n];
+      el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+      el.querySelectorAll("[data-n]").forEach((x) => { x.textContent = "0"; contar(x); });
+      S[n].enter?.(el);
+      [...barras.children].forEach((b, j) => b.classList.toggle("hecho", j <= n));
+      h.anunciar(`Pantalla ${n + 1} de ${S.length}`);
+    }
+    const sigue = () => ir(cur + 1), antes = () => ir(cur - 1);
+    const dialogo = cuerpo.closest("dialog");
+    const teclas = (e) => { if (e.key === "ArrowRight") sigue(); else if (e.key === "ArrowLeft") antes(); };
+    dialogo.addEventListener("keydown", teclas);
+
+    let sx = 0, sy = 0, deslizo = false;
+    raiz.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; deslizo = false; }, { passive: true });
+    raiz.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { deslizo = true; dx < 0 ? sigue() : antes(); }
+    });
+    raiz.addEventListener("click", (e) => {
+      if (deslizo) { deslizo = false; return; }
+      const acc = e.target.closest("[data-acc]");
+      if (acc) { acc.dataset.acc === "otra" ? ir(0) : h.celebrar(110); return; }
+      if (e.target.closest("button, a")) return;
+      const r = raiz.getBoundingClientRect();
+      (e.clientX - r.left < r.width * 0.3) ? antes() : sigue();
+    });
+    ir(0);
+  };
+
   window.montarCrucigrama = montarCrucigrama;
 })();

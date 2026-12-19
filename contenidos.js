@@ -311,10 +311,22 @@ window.SORPRESAS = [
     texto: "" },
 
   /* 20 · VALE PARA UNA TARDE DE REPOSTERÍA */
-  { dia: 20, portada: "cupcake", tipo: "vale", icono: "🧁",
-    titulo: "Vale por una tarde de repostería",
-    texto: "Una tarde de harina, dulces y risas.",
-    condiciones: "Tú eliges qué preparamos" },
+  {
+    dia: 20, tipo: "wrapped", portada: "cupcake", titulo: "Nuestro 2026",
+    diasJuntos: 73,                        
+    ciudades: ["Granada", "Valencia"],
+    cafeterias: { visitas: 26, top: [{ nombre: "Cafetería ''Cafés Cástulo''", veces: 3}, { nombre: "Cafetería Fleming", veces: 3}, { nombre: "Cafetería Méndez", veces: 3}, { nombre: "Villa Kunterbunt", veces: 3}, { nombre: "Café Himilce", veces: 2}] },
+    restaurantes: { visitas: 32, top: [{ nombre: "Burger King", veces: 5 }, { nombre: "Harlem Smash Burger", veces: 4 }, { nombre: "Bar Bowling Linares", veces: 3 }, { nombre: "Rajar Dones Kebap (Baeza)", veces: 3 }, { nombre: "Telepizza", veces: 3 }] },
+    teQuiero: 498,
+    alsa: {
+      trayectos: [
+        { origen: "Linares", destino: "Baeza", km: 25, veces: 46 },
+        { origen: "Baeza", destino: "Linares", km: 25, veces: 30 }
+      ], nota: "Sin contar tus viajes a Granada"
+    },
+    contadores: [{ emoji: "👉👌", antes: "Lo hemos hecho", valor: 46, despues: "veces" }],
+    /* Los datos están actualizados hasta el dia tal */
+  },
 
   /* 21 · MÁQUINA DEL TIEMPO
      Las fotos se detectan solas: guárdalas como 01.jpg, 02.jpg, 03.jpg...
