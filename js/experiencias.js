@@ -1273,26 +1273,24 @@
     cuerpo.append(pasaPaginas(h, item.paginas, "Página", true));
   };
 
-  /* ---------- 20. Máquina del tiempo ---------- */
-  // Busca 01, 02, 03... hasta que falte una
-  async function buscarFotos(ruta) {
-    const existe = (src) => new Promise((ok) => {
-      const img = new Image();
-      img.onload = () => ok(src);
-      img.onerror = () => ok(null);
-      img.src = src;
-    });
-    const fotos = [];
+  /* ---------- 21. Máquina del tiempo ---------- */
+  // Entrega cada foto en cuanto carga, sin esperar al resto del álbum.
+  async function* fotosDelFuturo(ruta, activo) {
     for (let n = 1; n <= 80; n++) {
-      let encontrada = null;
+      let foto;
       for (const ext of ["jpg", "jpeg", "png", "webp"]) {
-        encontrada = await existe(`${ruta}/${String(n).padStart(2, "0")}.${ext}`);
-        if (encontrada) break;
+        if (!activo()) return;
+        foto = await new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = ruta + "/" + String(n).padStart(2, "0") + "." + ext;
+        });
+        if (foto) break;
       }
-      if (!encontrada) break;
-      fotos.push(encontrada);
+      if (!foto || !activo()) return;
+      yield foto;
     }
-    return fotos;
   }
 
   X.maquina = (cuerpo, item, h) => {
@@ -1301,103 +1299,154 @@
     cuerpo.append(zona);
 
     function archivos() {
-      const titulo = h.crear("h3", "maquina__llegada", `Has llegado al año ${destino}`);
+      const titulo = h.crear("h3", "maquina__llegada", "✦ Bienvenidos a " + destino + " ✦");
       titulo.tabIndex = -1;
       const carpetas = h.crear("div", "carpetas");
       const interior = h.crear("div", "carpeta-abierta");
-      (item.carpetas || []).forEach((c) => {
+      for (const c of item.carpetas) {
         const b = h.boton("", "carpeta", async () => {
-          [...carpetas.children].forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
-          interior.replaceChildren(parrafo(h, "Recuperando archivos del futuro…", "ayuda"));
-          const fotos = await buscarFotos(c.ruta);
-          if (!h.sigueAbierto() || b.getAttribute("aria-pressed") !== "true") return;
-          if (!fotos.length) {
-            interior.replaceChildren(parrafo(h, `Carpeta vacía por ahora. Guarda tus fotos en ${c.ruta}/ con los nombres 01.jpg, 02.jpg, 03.jpg…`, "falta"));
-            return;
-          }
-          const visorFotos = pasaPaginas(h, fotos, c.nombre);
-          const miniaturas = h.crear("div", "miniaturas");
-          fotos.forEach((src, i) => {
-            const m = h.boton("", "miniatura", () => {
-              const grande = pasaPaginas(h, fotos.slice(i).concat(fotos.slice(0, i)), c.nombre);
-              interior.replaceChildren(h.boton("‹ Volver a la carpeta", "btn btn--suave", () => b.click()), grande);
-              grande.scrollIntoView({ block: "nearest" });
+          for (const otro of carpetas.children) otro.setAttribute("aria-pressed", String(otro === b));
+          const album = h.crear("div", "album");
+          const ayuda = h.crear("p", "ayuda", "Abriendo el álbum…");
+          ayuda.setAttribute("role", "status");
+          interior.replaceChildren(ayuda, album);
+          const fotos = [];
+          let actualizarCuenta;
+          for await (const img of fotosDelFuturo(c.ruta, () => album.isConnected)) {
+            const i = fotos.push(img.src) - 1;
+            actualizarCuenta?.();
+            if (!i) ayuda.textContent = "Toca una foto para abrirla. Amplíala con dos dedos o con un doble toque.";
+            const foto = h.boton("", "album__foto", () => {
+              actualizarCuenta = window.ampliar(fotos, i, c.nombre);
             });
-            m.setAttribute("aria-label", `Ampliar foto ${i + 1}`);
-            const img = h.crear("img");
-            img.src = src;
+            foto.setAttribute("aria-label", "Ampliar foto " + (i + 1));
             img.alt = "";
-            m.append(img);
-            miniaturas.append(m);
-          });
-          visorFotos.remove();
-          interior.replaceChildren(h.crear("h4", "", c.nombre), miniaturas);
+            foto.append(img, h.crear("span", "", String(i + 1).padStart(2, "0")));
+            album.append(foto);
+          }
+          if (!fotos.length) ayuda.textContent = "Este álbum todavía está esperando sus primeras fotos.";
         });
         b.setAttribute("aria-pressed", "false");
         b.append(h.crear("span", "carpeta__icono"), h.crear("span", "", c.nombre));
         carpetas.append(b);
+      }
+      const repetir = h.boton("Volver al DeLorean", "btn btn--suave", () => {
+        zona.replaceChildren(consola);
+        consola.reset();
+        consola.classList.remove("error");
+        estado.textContent = pista;
+        viajar.disabled = false;
+        campos[0].input.focus();
       });
-      zona.replaceChildren(titulo, carpetas, interior);
+      zona.replaceChildren(titulo, carpetas, interior, repetir);
       return titulo;
     }
 
-    if (h.memoria.dato(item.dia)) return archivos();
-
     const consola = h.crear("form", "consola");
-    consola.noValidate = true;
-    const reloj = h.crear("div", "consola__reloj", String(window.CONFIG.anio));
-    reloj.setAttribute("aria-hidden", "true");
-    const casillas = h.crear("div", "consola__casillas");
-    const campos = [["dia", "DÍA"], ["mes", "MES"], ["anio", "AÑO"]].map(([clave, nombre]) => {
-      const l = h.crear("label");
-      const input = h.crear("input");
-      Object.assign(input, { inputMode: "numeric", maxLength: 2, placeholder: "--", autocomplete: "off" });
-      l.append(h.crear("span", "", nombre), input);
-      casillas.append(l);
-      return { clave, input };
+    const panel = h.crear("div", "circuitos");
+    const campos = [];
+    function fila(nombre, clase, valores) {
+      const linea = h.crear("div", "circuito " + clase);
+      linea.append(h.crear("strong", "", nombre));
+      ["Día", "Mes", "Año", "Hora", "Min"].forEach((texto, i) => {
+        const celda = h.crear("div");
+        celda.append(h.crear("span", "", texto));
+        const digitos = h.crear("div", "circuito__led", valores[i]);
+        if (!valores[i]) {
+          const clave = ["dia", "mes", "anio"][i];
+          const input = h.crear("input");
+          Object.assign(input, { inputMode: "numeric", maxLength: 2, placeholder: "--", autocomplete: "off" });
+          input.setAttribute("aria-label", texto + " de destino" + (i === 2 ? ", dos últimas cifras" : ""));
+          if (i === 2) digitos.append("20");
+          digitos.append(input);
+          campos.push({ clave, input });
+        }
+        celda.append(digitos);
+        linea.append(celda);
+      });
+      panel.append(linea);
+    }
+    const ahora = new Intl.DateTimeFormat("es-ES", {
+      timeZone: "Europe/Madrid", day: "2-digit", month: "2-digit", year: "numeric",
+      hour: "2-digit", minute: "2-digit", hourCycle: "h23"
     });
-    campos.forEach(({ input }, i) => input.addEventListener("input", () => {
-      input.value = input.value.replace(/\D/g, "").slice(0, 2);
-      if (input.value.length === 2) campos[i + 1]?.input.focus();
-    }));
-    const estado = parrafo(h, "Introduce la fecha de destino. Las claves las has ido encontrando…", "consola__estado");
+    function presente() {
+      const partes = Object.fromEntries(ahora.formatToParts().map(p => [p.type, p.value]));
+      return [partes.day, partes.month, partes.year, partes.hour, partes.minute];
+    }
+    fila("Destino", "destino", [null, null, null, "00", "00"]);
+    fila("Presente", "presente", presente());
+    fila("Última salida", "salida", ["01", "12", String(window.CONFIG.anio), "00", "00"]);
+    const reloj = panel.querySelectorAll(".presente .circuito__led");
+    const actualizar = setInterval(() => {
+      if (consola.isConnected) presente().forEach((v, i) => reloj[i].textContent = v);
+    }, 1000);
+    h.alCerrar(() => clearInterval(actualizar));
+    campos.forEach(({ input }, i) => {
+      input.addEventListener("focus", () => input.select());
+      input.addEventListener("input", () => {
+        input.value = input.value.replace(/\D/g, "").slice(0, 2);
+        if (input.value.length === 2) campos[i + 1]?.input.focus();
+      });
+      input.addEventListener("keydown", e => {
+        if (e.key === "Backspace" && !input.value && i) {
+          e.preventDefault();
+          campos[i - 1].input.focus();
+        }
+      });
+    });
+    const pista = "Introduce las claves del calendario para completar la fecha de destino.";
+    const estado = parrafo(h, pista, "consola__estado");
     estado.setAttribute("role", "status");
-    const viajar = h.crear("button", "btn btn--grande", "Viajar en el tiempo");
+    const viajar = h.crear("button", "btn btn--grande", "Viajar al futuro");
     viajar.type = "submit";
-    consola.append(h.crear("p", "consola__rotulo", "Destino temporal"), casillas, reloj, estado, viajar);
-    consola.addEventListener("submit", async (e) => {
+    consola.append(panel, estado, viajar);
+    consola.addEventListener("submit", async e => {
       e.preventDefault();
-      const correcto = campos.every(({ clave, input }) => input.value && input.value.padStart(2, "0") === String(item.codigo[clave]).padStart(2, "0"));
-      if (!correcto) {
+      if (viajar.disabled) return;
+      const fallo = campos.find(({ clave, input }) => !input.value || input.value.padStart(2, "0") !== String(item.codigo[clave]).padStart(2, "0"));
+      if (fallo) {
         estado.textContent = "La máquina no arranca. Revisa la fecha.";
         consola.classList.remove("error");
         void consola.offsetWidth;
         consola.classList.add("error");
+        fallo.input.focus();
         return;
       }
-      h.memoria.guardar(item.dia, true);
       viajar.disabled = true;
-      campos.forEach(({ input }) => { input.readOnly = true; });
-      estado.textContent = "Fecha aceptada. Agárrate…";
+      h.memoria.guardar(item.dia, true);
       if (!h.menosMovimiento.matches) {
-        consola.classList.add("viajando");
-        const desde = window.CONFIG.anio;
-        for (let paso = 0; paso <= 40; paso++) {
-          reloj.textContent = String(Math.round(desde + (destino - desde) * (paso / 40) ** 2));
-          await new Promise((r) => setTimeout(r, 75));
-          if (!h.sigueAbierto()) return;
+        const tunel = h.crear("div", "tunel");
+        const anio = h.crear("strong");
+        const velocidad = h.crear("span");
+        for (let i = 0; i < 72; i++) {
+          const rayo = h.crear("i");
+          rayo.style.setProperty("--angulo", i * 5 + "deg");
+          rayo.style.animationDelay = -(i * 13 % 37) / 40 + "s";
+          tunel.append(rayo);
         }
-        zona.classList.add("salto");
-        await new Promise((r) => setTimeout(r, 700));
-        if (!h.sigueAbierto()) return;
+        tunel.append(anio, velocidad);
+        zona.replaceChildren(tunel);
+        tunel.scrollIntoView({block: "nearest"});
+        const desde = Number(presente()[2]);
+        for (let paso = 0; paso <= 44; paso++) {
+          if (!tunel.isConnected) return;
+          velocidad.textContent = paso * 2 + " MPH";
+          anio.textContent = Math.round(desde + (destino - desde) * (paso / 44) ** 2);
+          await new Promise(r => setTimeout(r, 55));
+        }
+        tunel.classList.add("salto");
+        await new Promise(r => setTimeout(r, 550));
+        if (!tunel.isConnected) return;
       }
       archivos().focus();
-      h.celebrar(110);
+      if (!h.menosMovimiento.matches) h.celebrar(50);
     });
-    zona.append(consola);
+    if (h.memoria.dato(item.dia)) archivos();
+    else zona.append(consola);
   };
 
-  /* ---------- 21. Videojuego ---------- */
+  /* ---------- 22. Videojuego ---------- */
   X.juego = (cuerpo, item, h) => {
     const caja = h.crear("div", "arcade");
     caja.append(h.crear("div", "arcade__texto", "PLAYER 1: MCRUZROD06"), parrafo(h, item.texto), enlace(h, item.url, item.textoBoton));
