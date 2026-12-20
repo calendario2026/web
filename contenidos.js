@@ -335,8 +335,8 @@ window.SORPRESAS = [
     titulo: "La máquina del tiempo",
     codigo: { dia: "26", mes: "04", anio: "36" },
     carpetas: [
-      { nombre: "FOTOS BODA", ruta: "assets/futuro/boda" },
-      { nombre: "RECUERDOS",  ruta: "assets/futuro/recuerdos" }
+      { nombre: "Recuerdos", ruta: "assets/futuro/recuerdos" },
+      { nombre: "Fotos boda", ruta: "assets/futuro/boda" }
     ] },
 
   /* 22 · TU VIDEOJUEGO. Pega la dirección completa (empieza por https://) */
