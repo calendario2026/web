@@ -362,6 +362,6 @@ window.SORPRESAS = [
   { dia: 24, portada: "misterio", tipo: "final",
     titulo: "RELAGO FINAL",
     bloques: [
-      { tipo: "video", texto: "El verdadero regalo es mi presencia" }
+      { tipo: "foto",  src: "assets/fotos/carta.png", alt: "carta" }
     ] }
 ];
