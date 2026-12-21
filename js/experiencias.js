@@ -1446,12 +1446,298 @@
     else zona.append(consola);
   };
 
-  /* ---------- 22. Videojuego ---------- */
+  /* ---------- 22. Nintendo 2DS ---------- */
   X.juego = (cuerpo, item, h) => {
-    const caja = h.crear("div", "arcade");
-    caja.append(h.crear("div", "arcade__texto", "PLAYER 1: MCRUZROD06"), parrafo(h, item.texto), enlace(h, item.url, item.textoBoton));
-    cuerpo.append(caja);
+    const visor = cuerpo.closest("dialog");
+    const ds = h.crear("div", "ds");
+    const lienzo = (w, alto, clase) => {
+      const canvas = h.crear("canvas", clase);
+      canvas.width = w;
+      canvas.height = alto;
+      canvas.setAttribute("aria-hidden", "true");
+      return canvas.getContext("2d");
+    };
+    const base = lienzo(224, 200, "ds__base");
+    const lcd = lienzo(240, 144, "ds__lcd");
+    const boton = h.crear("button", "ds__jugar");
+    boton.type = "button";
+    boton.setAttribute("aria-label", "Jugar");
+    const tactil = lienzo(96, 72);
+    boton.append(tactil.canvas);
+    ds.append(base.canvas, lcd.canvas, boton);
+    cuerpo.append(ds);
+    ds.setAttribute("role", "group");
+    ds.setAttribute("aria-label", "Nintendo 2DS rosa · Marta Cruz Adventures");
+
+    // Todas las coordenadas del dibujo son píxeles de la consola.
+    function rect(c, x, y, w, alto, color) {
+      c.fillStyle = color;
+      c.fillRect(x, y, w, alto);
+    }
+    function caja(c, x, y, w, alto, radio, color) {
+      for (let fila = 0; fila < alto; fila++) {
+        const d = Math.max(0, radio - Math.min(fila, alto - 1 - fila) - .5);
+        const margen = Math.round(radio - Math.sqrt(radio * radio - d * d));
+        rect(c, x + margen, y + fila, w - margen * 2, 1, color);
+      }
+    }
+    // Fuente de mapa de bits de 5 × 7.
+    const letras = {
+      A:[14,17,17,31,17,17,17], B:[30,17,17,30,17,17,30],
+      C:[15,16,16,16,16,16,15], D:[30,17,17,17,17,17,30],
+      E:[31,16,16,30,16,16,31], G:[15,16,16,23,17,17,15],
+      I:[14,4,4,4,4,4,14], J:[31,2,2,2,2,18,12],
+      L:[16,16,16,16,16,16,31], M:[17,27,21,21,17,17,17],
+      N:[17,25,25,21,19,19,17], O:[14,17,17,17,17,17,14],
+      R:[30,17,17,30,20,18,17], S:[15,16,16,14,1,1,30],
+      T:[31,4,4,4,4,4,4], U:[17,17,17,17,17,17,14],
+      V:[17,17,17,17,17,10,4], X:[17,17,10,4,10,17,17],
+      Y:[17,17,10,4,4,4,4], Z:[31,1,2,4,8,16,31],
+      u:[0,0,17,17,17,19,13], g:[0,0,15,17,17,15,1,14],
+      a:[0,0,14,1,15,17,15], r:[0,0,22,25,16,16,16],
+      0:[14,17,19,21,25,17,14], 1:[4,12,4,4,4,4,14],
+      2:[14,17,1,2,4,8,31], 3:[30,1,1,14,1,1,30],
+      4:[2,6,10,18,31,2,2], 5:[31,16,16,30,1,1,30],
+      6:[14,16,16,30,17,17,14], 7:[31,1,2,4,8,8,8],
+      8:[14,17,17,14,17,17,14], 9:[14,17,17,15,1,1,14],
+      "/":[1,1,2,4,8,16,16], ":":[0,4,4,0,4,4,0]
+    };
+    function texto(c, s, x, y, color, k = 1) {
+      x -= Math.floor((s.length * 6 - 1) * k / 2);
+      for (const letra of s) {
+        letras[letra]?.forEach((bits, j) => {
+          for (let i = 0; i < 5; i++) {
+            if (bits & (16 >> i)) rect(c, x + i * k, y + j * k, k, k, color);
+          }
+        });
+        x += 6 * k;
+      }
+    }
+
+    const rosa = "#ffadc2", borde = "#bd526f", tinta = "#392a48";
+    const pieza = (...args) => caja(base, ...args);
+    const pixel = (...args) => rect(base, ...args);
+    function circulo(x, y, r, color) {
+      pieza(x - r, y - r, r * 2, r * 2, r, color);
+    }
+    // Carcasa, hombros y biseles.
+    pieza(0,0,224,200,40,tinta);
+    pieza(0,113,224,87,16,tinta);
+    pieza(2,2,220,196,38,borde);
+    pieza(2,112,220,86,14,borde);
+    pieza(3,2,218,191,37,"#ffe7e6");
+    pieza(3,110,218,85,12,"#f3819e");
+    pieza(5,5,214,186,35,rosa);
+    pieza(5,112,214,79,10,rosa);
+    pixel(40,4,144,2,"#ffced5");
+    pixel(4,40,2,133,"#ffcfda");
+    pixel(217,40,2,135,"#ff93b0");
+    pixel(15,191,194,2,"#ff9bb4");
+    for (const [x,y,w] of [[52,24,120],[64,108,96]]) {
+      pieza(x-5,y-4,w+10,82,3,"#ffcfda");
+      pieza(x-5,y-5,w+10,81,3,"#e87c97");
+      pieza(x-4,y-4,w+8,80,2,"#fd99af");
+      pieza(x-2,y-2,w+4,76,1,tinta);
+    }
+    circulo(112,12,5,"#ffd6df");
+    circulo(112,11,4,tinta);
+    circulo(112,11,2,"#76677a");
+    pixel(111,10,1,1,"white");
+    for (let i=0; i<9; i++) pixel(20+i%3*4,25+Math.floor(i/3)*4,2,2,tinta);
+    pieza(196,27,6,4,2,"#966377");
+    pixel(197,27,4,1,"#e0c3be");
+    pixel(218,53,2,4,"#fff492");
+    // Palanca, cruceta y botones blancos.
+    circulo(26,73,18,"#ffcbd5");
+    circulo(26,72,18,"#ee849f");
+    circulo(26,73,16,"#ff9cb5");
+    circulo(26,75,12,borde);
+    circulo(26,73,12,"#8b7b90");
+    circulo(26,72,11,"#f7f3f5");
+    circulo(26,73,10,"#c0bdc9");
+    circulo(26,72,9,"#d4d2da");
+    for (const [m,dy,color] of [[1,2,borde],[1,0,tinta],[0,0,"#ccc3cd"],[0,-1,"#fffaf5"]]) {
+      pixel(22-m,99+dy-m,8+2*m,26+2*m,color);
+      pixel(13-m,108+dy-m,26+2*m,8+2*m,color);
+    }
+    for (const n of [-10,6]) {
+      pixel(25,111+n,2,5,"#c9b9c3");
+      pixel(26+n,110,5,2,"#c9b9c3");
+    }
+    for (const [x,y,l] of [[198,60,"X"],[210,72,"A"],[186,72,"Y"],[198,84,"B"]]) {
+      circulo(x,y+2,7,borde);
+      circulo(x,y,7,"#984f66");
+      circulo(x,y,6,"#d5c8cb");
+      circulo(x,y-1,6,"#fffaf4");
+      texto(base,l,x,y-4,"#ae919e");
+    }
+    for (const [y,l] of [[119,"START"],[135,"SELECT"]]) {
+      circulo(175,y+1,5,borde);
+      circulo(175,y,4,"#fff9ef");
+      texto(base,l,199,y-3,"#c3607e");
+    }
+    pixel(32,171,2,2,tinta);
+    texto(base,"MIC",33,176,"#d6758a");
+    pieza(102,184,20,12,6,borde);
+    pieza(102,184,20,10,5,"#ffcedb");
+    for (let j=0;j<4;j++) pixel(112-j,185+j,1+2*j,1,"#a47789");
+    pixel(109,189,7,3,"#a47789");
+    pixel(112,190,2,2,"#ffcedb");
+    circulo(188,175,6,borde);
+    circulo(188,175,5,rosa);
+    circulo(188,175,3,borde);
+    circulo(188,175,2,rosa);
+    pixel(186,171,4,3,rosa);
+    pixel(187,170,2,5,borde);
+    circulo(200,175,2,"#059acf");
+    pixel(199,174,2,2,"#8effff");
+    pieza(181,193,23,4,1,borde);
+    for(let i=0;i<5;i++) pixel(183+2*i,193,1,4,rosa);
+
+    // Pantalla táctil: toda la superficie es un único botón.
+    rect(tactil,0,0,96,72,"#c0d0d5");
+    caja(tactil,1,1,94,70,6,"#248e95");
+    caja(tactil,1,1,94,67,6,"#53e1ca");
+    caja(tactil,3,3,90,63,5,"#fff");
+    caja(tactil,5,6,86,59,4,"#e2f5f6");
+    rect(tactil,5,34,86,23,"#d2ecef");
+    rect(tactil,6,57,84,5,"#c2e0e5");
+    for (let i=0;i<8;i++) {
+      rect(tactil,43+i,12+i,1,15-2*i,"#178b8e");
+      rect(tactil,43+i,11+i,1,15-2*i,"#33c7a6");
+    }
+    texto(tactil,"Jugar",48,35,"#fff",2);
+    texto(tactil,"Jugar",48,33,"#245368",2);
+
+    const frontal = lienzo(64,68), reverso = lienzo(64,68);
+    for (const cara of [frontal,reverso]) {
+      caja(cara,0,0,64,68,5,"#465363");
+      caja(cara,1,1,62,65,4,"#bbc5d0");
+      caja(cara,2,3,60,62,3,"#919eaf");
+      rect(cara,3,2,57,1,"#d8e3ea");
+    }
+    caja(frontal,7,7,50,51,3,"#536777");
+    caja(frontal,9,9,46,47,2,"#fff297");
+    rect(frontal,9,40,46,15,"#ffce5c");
+    for (let i=0;i<4;i++) rect(frontal,28+i,60+i,8-2*i,1,"#647284");
+    for (const x of [13,49]) for (const y of [13,50]) {
+      rect(frontal,x-2,y,5,1,"#fff");
+      rect(frontal,x,y-2,1,5,"#fff");
+    }
+    caja(reverso,6,7,52,24,3,"#768495");
+    texto(reverso,"MC 22",32,16,"#54667a");
+    rect(reverso,5,39,54,27,"#354152");
+    for (let i=0;i<9;i++) {
+      rect(reverso,7+6*i,41,4,21,"#d19e50");
+      rect(reverso,7+6*i,41,3,18,"#ffdc87");
+    }
+    const logo = new Image();
+    logo.onload = () => {
+      frontal.drawImage(logo,10,23,44,18);
+      pintar(0);
+    };
+    logo.src = "assets/juego/marta-cruz.webp";
+
+    const hora = new Intl.DateTimeFormat("es-ES", {timeZone:"Europe/Madrid",hour:"2-digit",minute:"2-digit"});
+    const fondo = lienzo(240,144);
+    for (let j=0;j<144;j++) {
+      const v = Math.floor(j/12);
+      rect(fondo,0,j,240,1,"rgb("+(246-v*2)+","+(252-v)+",255)");
+    }
+    for (let i=0;i<4;i++) rect(fondo,6+i*3,11-i*2,2,2+i*2,"#6195a6");
+    texto(fondo,"ON",29,6,"#7093a0");
+    texto(fondo,"22/12",147,6,"#6a8592");
+    rect(fondo,215,5,20,9,"#65899b");
+    rect(fondo,213,8,2,3,"#65899b");
+    rect(fondo,216,6,18,7,"white");
+    rect(fondo,218,7,15,5,"#56cbe7");
+    caja(fondo,69,92,102,5,3,"#c3d9e8");
+    caja(fondo,53,102,134,25,7,"#f8fdff");
+    texto(fondo,"MARTA CRUZ",120,106,"#638193");
+    texto(fondo,"ADVENTURES",120,116,"#638193");
+    for (const x of [9,199]) {
+      rect(fondo,x,134,12,8,"#7793a9");
+      rect(fondo,x+3,132,5,2,"#7793a9");
+      caja(fondo,x+3,135,6,6,3,"#e5f4ff");
+      rect(fondo,x+5,137,2,2,"#7793a9");
+    }
+    texto(fondo,"Y",30,134,"#7793a9");
+    texto(fondo,"L R",225,134,"#7793a9");
+
+    // Proyección de un cartucho de 64 × 68 × 8. Dibuja columnas enteras
+    // según su profundidad para conservar bordes de píxel al girar.
+    lcd.imageSmoothingEnabled = false;
+    function pintar(angulo) {
+      lcd.drawImage(fondo.canvas,0,0);
+      texto(lcd,hora.format(new Date()),190,6,"#6a8592");
+      const cos = Math.cos(angulo), sin = Math.sin(angulo);
+      const cara = cos >= 0 ? frontal : reverso;
+      const giro = cos >= 0 ? 1 : -1;
+      function proyectar(x,z) {
+        const escala = 280/(280+x*sin-z*cos);
+        return [Math.round(120+(x*cos+z*sin)*escala),Math.round(34*escala)];
+      }
+      function superficie(inicio, fin, textura) {
+        const [x0,h0] = inicio, [x1,h1] = fin;
+        for (let x=x0;x<x1;x++) {
+          const t = (x-x0)/(x1-x0);
+          const alto = Math.round(h0+(h1-h0)*t);
+          if (textura) {
+            lcd.drawImage(textura.canvas,Math.floor(t*64),0,1,68,x,55-alto,1,2*alto);
+          } else {
+            rect(lcd,x,56-alto,1,2*alto-2,t<.25?"#96a6b8":"#617082");
+          }
+        }
+      }
+      const lado = sin>0 ? -32 : 32;
+      const z = sin>0 ? -4 : 4;
+      superficie(proyectar(lado,z),proyectar(lado,-z));
+      superficie(proyectar(-32*giro,4*giro),proyectar(32*giro,4*giro),cara);
+    }
+    let frame, ultimo = 0;
+    const inicio = performance.now();
+    function girar(t) {
+      if (t-ultimo >= 32) {
+        const fase = (t-inicio)/4400 * 2 * Math.PI;
+        pintar(fase - .68 * Math.sin(fase));
+        ultimo = t;
+      }
+      frame = requestAnimationFrame(girar);
+    }
+    function movimiento() {
+      cancelAnimationFrame(frame);
+      pintar(0);
+      if (!h.menosMovimiento.matches) frame = requestAnimationFrame(girar);
+    }
+    movimiento();
+    h.menosMovimiento.addEventListener("change", movimiento);
+
+    let salida;
+    function restaurar() {
+      clearTimeout(salida);
+      visor.classList.remove("ds-saliendo");
+      boton.disabled = false;
+    }
+    boton.addEventListener("click", () => {
+      if (boton.disabled) return;
+      boton.disabled = true;
+      const ancho = lcd.canvas.getBoundingClientRect().width;
+      const zoom = Math.max(innerWidth/ancho, innerHeight/(ancho*.6))*1.15;
+      ds.style.setProperty("--zoom",zoom);
+      visor.classList.add("ds-saliendo");
+      salida = setTimeout(() => {
+        if (h.sigueAbierto() && ds.isConnected) location.assign(item.url);
+      }, h.menosMovimiento.matches ? 150 : 970);
+    });
+    window.addEventListener("pageshow", restaurar);
+    h.alCerrar(() => {
+      restaurar();
+      cancelAnimationFrame(frame);
+      h.menosMovimiento.removeEventListener("change", movimiento);
+      window.removeEventListener("pageshow", restaurar);
+    });
   };
+
 
   /* ---------- 23. Pista ---------- */
   X.mensaje = (cuerpo, item, h) => {
